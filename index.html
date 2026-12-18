@@ -182,7 +182,7 @@
         <div class="bg-[#18181c] border border-[#facc15]/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-white">Total Models: <span id="invTotalModels" class="text-[#facc15]">0</span></p>
-            <p class="text-xs text-zinc-400 mt-0.5">Low Stock (&le;3): <span id="invLowStock" class="text-amber-400 font-semibold">0</span></p>
+            <p class="text-xs text-zinc-400 mt-0.5">Low Stock Colors (&le;3): <span id="invLowStock" class="text-amber-400 font-semibold">0</span></p>
           </div>
           <button onclick="openItemModal()" class="bg-[#facc15] hover:bg-[#eab308] text-black font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap">+ ADD ITEM</button>
         </div>
@@ -335,7 +335,7 @@
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Color</label>
+          <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Color (Stock)</label>
           <select id="saleColorSelect" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
         </div>
         <div>
@@ -385,7 +385,7 @@
 
   <!-- ADD / EDIT ITEM MODAL (ADMIN) -->
   <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
-    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up space-y-3">
+    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="itemModalTitle" class="text-base font-extrabold text-white">Add Item</h3>
         <button onclick="closeItemModal()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
@@ -394,11 +394,7 @@
         <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Model Name</label>
         <input id="itemName" type="text" placeholder="QKZ AK6 Pro" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
       </div>
-      <div>
-        <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Colors (comma separated)</label>
-        <input id="itemColors" type="text" placeholder="Black, White, Green" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
-      </div>
-      <div class="grid grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Cost (Ks)</label>
           <input id="itemCost" type="number" min="0" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
@@ -407,11 +403,21 @@
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Price (Ks)</label>
           <input id="itemPrice" type="number" min="0" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Stock</label>
-          <input id="itemStock" type="number" min="0" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+      </div>
+
+      <!-- Color & Stock Rows -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold text-zinc-400">Stock per Color</label>
+          <button type="button" onclick="addColorRow('', 0)" class="text-[11px] font-bold text-[#facc15] hover:underline">+ Add Color</button>
+        </div>
+        <div id="colorRowsContainer" class="space-y-2"></div>
+        <div class="flex items-center justify-between bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2 text-xs">
+          <span class="text-zinc-400 font-semibold">Total Stock</span>
+          <span id="itemTotalStockPreview" class="text-[#facc15] font-extrabold">0 pcs</span>
         </div>
       </div>
+
       <button onclick="submitItem()" class="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-extrabold text-sm py-3 rounded-xl transition-colors">SAVE ITEM</button>
     </div>
   </div>
@@ -445,13 +451,62 @@
     };
 
     const DEFAULT_INVENTORY = [
-      { id: '1', name: 'QKZ AK6 Pro', colors: ['Black', 'White', 'Green', 'Purple'], cost: 22000, price: 40000, stock: 12 },
-      { id: '2', name: 'KZ EDX Lite', colors: ['Black', 'Transparent'], cost: 20000, price: 37000, stock: 8 },
-      { id: '3', name: 'KZ EDX Pro', colors: ['Black', 'Cyan'], cost: 25000, price: 45000, stock: 6 },
-      { id: '4', name: 'CCA CRA Pro', colors: ['Black', 'Silver'], cost: 48000, price: 75000, stock: 4 },
-      { id: '5', name: 'QKZ ZXT', colors: ['Black', 'Yellow'], cost: 24000, price: 42000, stock: 5 },
-      { id: '6', name: 'JCALLY JM07L DAC', colors: ['Silver'], cost: 15000, price: 28000, stock: 3 }
+      { id: '1', name: 'QKZ AK6 Pro', colorStock: { Black: 30, White: 40, Green: 10, Purple: 5 }, colors: ['Black', 'White', 'Green', 'Purple'], cost: 22000, price: 40000, stock: 85 },
+      { id: '2', name: 'KZ EDX Lite', colorStock: { Black: 15, Transparent: 12 }, colors: ['Black', 'Transparent'], cost: 20000, price: 37000, stock: 27 },
+      { id: '3', name: 'KZ EDX Pro', colorStock: { Black: 8, Cyan: 6 }, colors: ['Black', 'Cyan'], cost: 25000, price: 45000, stock: 14 },
+      { id: '4', name: 'CCA CRA Pro', colorStock: { Black: 4, Silver: 3 }, colors: ['Black', 'Silver'], cost: 48000, price: 75000, stock: 7 },
+      { id: '5', name: 'QKZ ZXT', colorStock: { Black: 5, Yellow: 5 }, colors: ['Black', 'Yellow'], cost: 24000, price: 42000, stock: 10 },
+      { id: '6', name: 'JCALLY JM07L DAC', colorStock: { Silver: 3 }, colors: ['Silver'], cost: 15000, price: 28000, stock: 3 }
     ];
+
+    // Helper: parse "Black:30, White:40" or ["Black", "White"] into { colorStock, colors, stock }
+    function normalizeItem(raw) {
+      let colorStock = {};
+      if (raw.colorStock && typeof raw.colorStock === 'object' && Object.keys(raw.colorStock).length > 0) {
+        Object.entries(raw.colorStock).forEach(([k, v]) => {
+          const name = String(k).trim();
+          if (name) colorStock[name] = Math.max(0, Number(v) || 0);
+        });
+      } else {
+        const list = Array.isArray(raw.colors)
+          ? raw.colors
+          : String(raw.colors || 'Default').split(',').map(s => s.trim()).filter(Boolean);
+        let hasColon = list.some(s => String(s).includes(':'));
+        if (hasColon) {
+          list.forEach(entry => {
+            const [cName, cQty] = String(entry).split(':');
+            const name = (cName || '').trim();
+            if (name) colorStock[name] = Math.max(0, parseInt(cQty) || 0);
+          });
+        } else {
+          // Old data without per-color numbers: put existing total stock on the first color
+          const total = Math.max(0, Number(raw.stock) || 0);
+          const names = list.length ? list : ['Default'];
+          names.forEach((n, idx) => { colorStock[n] = idx === 0 ? total : 0; });
+        }
+      }
+      if (Object.keys(colorStock).length === 0) colorStock = { Default: Math.max(0, Number(raw.stock) || 0) };
+      const colors = Object.keys(colorStock);
+      const stock = Object.values(colorStock).reduce((s, n) => s + Number(n), 0);
+      return {
+        id: String(raw.id),
+        name: String(raw.name || ''),
+        colorStock,
+        colors,
+        cost: Number(raw.cost) || 0,
+        price: Number(raw.price) || 0,
+        stock
+      };
+    }
+
+    function serializeColorsForSheet(item) {
+      return Object.entries(item.colorStock || {}).map(([c, q]) => `${c}:${q}`).join(', ');
+    }
+
+    function syncItemTotals(item) {
+      item.colors = Object.keys(item.colorStock || {});
+      item.stock = Object.values(item.colorStock || {}).reduce((s, n) => s + Number(n), 0);
+    }
 
     function getTodayISO() {
       const d = new Date();
@@ -469,7 +524,7 @@
     }
 
     let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-    let inventory = loadJSON(STORAGE_KEYS.inventory, DEFAULT_INVENTORY);
+    let inventory = loadJSON(STORAGE_KEYS.inventory, DEFAULT_INVENTORY).map(normalizeItem);
     let orders = loadJSON(STORAGE_KEYS.orders, getDefaultOrders());
 
     let loginRole = 'staff';
@@ -523,14 +578,7 @@
         const data = await res.json();
         let changed = false;
         if (Array.isArray(data.inventory) && data.inventory.length > 0) {
-          inventory = data.inventory.map(i => ({
-            id: String(i.id),
-            name: String(i.name || ''),
-            colors: Array.isArray(i.colors) ? i.colors : String(i.colors || 'Default').split(',').map(c => c.trim()).filter(Boolean),
-            cost: Number(i.cost) || 0,
-            price: Number(i.price) || 0,
-            stock: Number(i.stock) || 0
-          }));
+          inventory = data.inventory.map(normalizeItem);
           changed = true;
         }
         if (Array.isArray(data.orders) && data.orders.length > 0) {
@@ -578,10 +626,18 @@
       if (!SYNC_URL) return;
       setSyncStatus('busy', 'Saving...');
       try {
+        const sheetInventory = inventory.map(i => ({
+          id: i.id,
+          name: i.name,
+          colors: serializeColorsForSheet(i),
+          cost: i.cost,
+          price: i.price,
+          stock: i.stock
+        }));
         const res = await fetch(SYNC_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'syncAll', inventory, orders, settings })
+          body: JSON.stringify({ action: 'syncAll', inventory: sheetInventory, orders, settings })
         });
         if (res.ok) {
           setSyncStatus('ok', 'Synced');
@@ -736,24 +792,30 @@
         grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-zinc-500">No items found.</div>`;
         return;
       }
-      grid.innerHTML = items.map(item => `
+      grid.innerHTML = items.map(item => {
+        const badges = Object.entries(item.colorStock || {}).map(([c, qty]) =>
+          `<span class="inline-block text-[10px] px-1.5 py-0.5 rounded bg-[#0d0d0f] ${qty <= 3 ? 'text-amber-300' : 'text-zinc-400'}">${c}: ${qty}</span>`
+        ).join(' ');
+        return `
         <button onclick="openSaleModal('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''}
-          class="text-left bg-[#18181c] border border-[#27272d] hover:border-[#facc15]/60 rounded-2xl p-3.5 transition-colors ${item.stock <= 0 ? 'opacity-40 cursor-not-allowed' : ''}">
-          <div class="flex items-start justify-between gap-2 mb-2">
-            <span class="text-xs font-bold text-white leading-snug">${item.name}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.stock <= 3 ? 'bg-amber-500/20 text-amber-300' : 'bg-[#0d0d0f] text-zinc-400'}">${item.stock}</span>
+          class="text-left bg-[#18181c] border border-[#27272d] hover:border-[#facc15]/60 rounded-2xl p-3 transition-colors flex flex-col justify-between ${item.stock <= 0 ? 'opacity-40 cursor-not-allowed' : ''}">
+          <div>
+            <div class="flex items-start justify-between gap-1.5 mb-2">
+              <span class="text-xs font-bold text-white leading-snug">${item.name}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.stock <= 3 ? 'bg-amber-500/20 text-amber-300' : 'bg-[#0d0d0f] text-zinc-300'}">${item.stock}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mb-2.5">${badges}</div>
           </div>
-          <p class="text-[11px] text-zinc-500 mb-2 truncate">${item.colors.join(', ')}</p>
           <p class="text-sm font-extrabold text-[#facc15]">${Number(item.price).toLocaleString()} Ks</p>
-        </button>
-      `).join('');
+        </button>`;
+      }).join('');
     }
 
     // SALE MODAL
     function openSaleModal(itemId = null, orderId = null) {
       editingOrderId = orderId;
       const sel = document.getElementById('saleModelSelect');
-      sel.innerHTML = inventory.map(i => `<option value="${i.id}">${i.name} (${i.stock} left - ${Number(i.price).toLocaleString()} Ks)</option>`).join('');
+      sel.innerHTML = inventory.map(i => `<option value="${i.id}">${i.name} (${i.stock} total - ${Number(i.price).toLocaleString()} Ks)</option>`).join('');
 
       if (orderId) {
         const o = orders.find(x => x.id === orderId);
@@ -787,8 +849,16 @@
       const item = inventory.find(i => i.id === document.getElementById('saleModelSelect').value);
       const colSel = document.getElementById('saleColorSelect');
       if (!item) { colSel.innerHTML = ''; return; }
-      colSel.innerHTML = item.colors.map(c => `<option value="${c}">${c}</option>`).join('');
-      if (selectedColor && item.colors.includes(selectedColor)) colSel.value = selectedColor;
+      colSel.innerHTML = Object.entries(item.colorStock || {}).map(([c, qty]) =>
+        `<option value="${c}">${c} (${qty} left)</option>`
+      ).join('');
+      if (selectedColor && item.colorStock && item.colorStock[selectedColor] !== undefined) {
+        colSel.value = selectedColor;
+      } else {
+        // Default to first color that has stock > 0
+        const avail = Object.entries(item.colorStock || {}).find(([, q]) => q > 0);
+        if (avail) colSel.value = avail[0];
+      }
       updateSaleTotal();
     }
     function updateSaleTotal() {
@@ -813,13 +883,21 @@
         if (idx === -1) return;
         const old = orders[idx];
         const oldItem = inventory.find(i => i.id === old.modelId);
-        if (oldItem) oldItem.stock += Number(old.qty);
-        if (item.stock < qty) {
-          if (oldItem) oldItem.stock -= Number(old.qty);
-          showToast('Not enough stock!', true);
+        if (oldItem) {
+          oldItem.colorStock[old.color] = (Number(oldItem.colorStock[old.color]) || 0) + Number(old.qty);
+          syncItemTotals(oldItem);
+        }
+        const avail = Number(item.colorStock[color]) || 0;
+        if (avail < qty) {
+          if (oldItem) {
+            oldItem.colorStock[old.color] = Math.max(0, (Number(oldItem.colorStock[old.color]) || 0) - Number(old.qty));
+            syncItemTotals(oldItem);
+          }
+          showToast(`Only ${avail} ${color} in stock!`, true);
           return;
         }
-        item.stock -= qty;
+        item.colorStock[color] = avail - qty;
+        syncItemTotals(item);
         orders[idx] = {
           ...old, modelId: item.id, model: item.name, color, qty,
           unitPrice: item.price, unitCost: item.cost,
@@ -828,8 +906,10 @@
         };
         showToast('Order updated');
       } else {
-        if (item.stock < qty) { showToast('Not enough stock!', true); return; }
-        item.stock -= qty;
+        const avail = Number(item.colorStock[color]) || 0;
+        if (avail < qty) { showToast(`Only ${avail} ${color} in stock!`, true); return; }
+        item.colorStock[color] = avail - qty;
+        syncItemTotals(item);
         orders.unshift({
           id: 'o' + Date.now(), date: getTodayISO(),
           modelId: item.id, model: item.name, color, qty,
@@ -927,7 +1007,10 @@
         if (idx === -1) return;
         const o = orders[idx];
         const item = inventory.find(i => i.id === o.modelId);
-        if (item) item.stock += Number(o.qty);
+        if (item) {
+          item.colorStock[o.color] = (Number(item.colorStock[o.color]) || 0) + Number(o.qty);
+          syncItemTotals(item);
+        }
         orders.splice(idx, 1);
         saveAll(); renderAll(); showToast('Order deleted');
       });
@@ -937,64 +1020,110 @@
     function renderInventory() {
       const q = (document.getElementById('invSearch').value || '').toLowerCase();
       document.getElementById('invTotalModels').textContent = inventory.length;
-      document.getElementById('invLowStock').textContent = inventory.filter(i => i.stock <= 3).length;
+      const lowColors = inventory.reduce((count, i) =>
+        count + Object.values(i.colorStock || {}).filter(v => Number(v) <= 3).length, 0);
+      document.getElementById('invLowStock').textContent = lowColors;
+
       const list = document.getElementById('invList');
       const items = inventory.filter(i => i.name.toLowerCase().includes(q));
-      list.innerHTML = items.map(item => `
-        <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-white">${item.name}</p>
-            <p class="text-[11px] text-zinc-400">${item.colors.join(', ')}</p>
-            <p class="text-xs font-semibold mt-1">
-              <span class="text-zinc-400">Cost: ${Number(item.cost).toLocaleString()}</span> •
-              <span class="text-[#facc15]">Price: ${Number(item.price).toLocaleString()}</span>
-            </p>
-          </div>
-          <div class="text-right space-y-1.5 shrink-0">
-            <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full ${item.stock <= 3 ? 'bg-amber-500/20 text-amber-300' : 'bg-[#0d0d0f] text-white'}">${item.stock} pcs</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="openItemModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit</button>
-              <button onclick="confirmDeleteItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/40 text-red-400 text-[11px] font-semibold">Del</button>
+      list.innerHTML = items.map(item => {
+        const colorPills = Object.entries(item.colorStock || {}).map(([c, qty]) => `
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${qty <= 3 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-[#0d0d0f] border-[#27272d] text-zinc-200'}">
+            <span>${c}:</span> <span class="font-extrabold">${qty}</span>
+          </span>
+        `).join('');
+        return `
+        <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-white">${item.name}</p>
+              <p class="text-xs font-semibold mt-0.5">
+                <span class="text-zinc-400">Cost: ${Number(item.cost).toLocaleString()}</span> •
+                <span class="text-[#facc15]">Price: ${Number(item.price).toLocaleString()}</span>
+              </p>
             </div>
+            <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${item.stock <= 3 ? 'bg-amber-500/20 text-amber-300' : 'bg-[#0d0d0f] text-white'}">Total: ${item.stock}</span>
           </div>
-        </div>
-      `).join('');
+          <div class="flex flex-wrap gap-1.5">${colorPills}</div>
+          <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-[#27272d]">
+            <button onclick="openItemModal('${item.id}')" class="px-3 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit Stock &amp; Colors</button>
+            <button onclick="confirmDeleteItem('${item.id}')" class="px-3 py-1 rounded-lg bg-red-500/10 border border-red-500/40 text-red-400 text-[11px] font-semibold">Del</button>
+          </div>
+        </div>`;
+      }).join('');
     }
+
+    function addColorRow(name = '', qty = 0) {
+      const container = document.getElementById('colorRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'color-row flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Color (e.g. Black)" value="${name}"
+          class="c-name flex-1 bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+        <input type="number" min="0" placeholder="Qty" value="${qty}" oninput="updateItemStockPreview()"
+          class="c-qty w-24 bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2 text-sm text-white text-center focus:outline-none focus:border-[#facc15]" />
+        <button type="button" onclick="this.parentElement.remove(); updateItemStockPreview();"
+          class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold flex items-center justify-center">&times;</button>
+      `;
+      container.appendChild(row);
+      updateItemStockPreview();
+    }
+
+    function updateItemStockPreview() {
+      let total = 0;
+      document.querySelectorAll('#colorRowsContainer .c-qty').forEach(inp => {
+        total += Math.max(0, parseInt(inp.value) || 0);
+      });
+      document.getElementById('itemTotalStockPreview').textContent = `${total} pcs`;
+    }
+
     function openItemModal(itemId = null) {
       editingItemId = itemId;
+      document.getElementById('colorRowsContainer').innerHTML = '';
       if (itemId) {
         const item = inventory.find(i => i.id === itemId);
         if (!item) return;
         document.getElementById('itemModalTitle').textContent = 'Edit Item';
         document.getElementById('itemName').value = item.name;
-        document.getElementById('itemColors').value = item.colors.join(', ');
         document.getElementById('itemCost').value = item.cost;
         document.getElementById('itemPrice').value = item.price;
-        document.getElementById('itemStock').value = item.stock;
+        Object.entries(item.colorStock || {}).forEach(([c, q]) => addColorRow(c, q));
       } else {
         document.getElementById('itemModalTitle').textContent = 'Add New Item';
         document.getElementById('itemName').value = '';
-        document.getElementById('itemColors').value = 'Black, White';
         document.getElementById('itemCost').value = '';
         document.getElementById('itemPrice').value = '';
-        document.getElementById('itemStock').value = '';
+        addColorRow('Black', 0);
+        addColorRow('White', 0);
       }
       document.getElementById('itemModal').classList.remove('hidden');
     }
     function closeItemModal() { document.getElementById('itemModal').classList.add('hidden'); editingItemId = null; }
     function submitItem() {
       const name = document.getElementById('itemName').value.trim();
-      const colors = document.getElementById('itemColors').value.split(',').map(c => c.trim()).filter(Boolean);
       const cost = Math.max(0, parseInt(document.getElementById('itemCost').value) || 0);
       const price = Math.max(0, parseInt(document.getElementById('itemPrice').value) || 0);
-      const stock = Math.max(0, parseInt(document.getElementById('itemStock').value) || 0);
       if (!name) { showToast('Enter model name', true); return; }
+
+      const colorStock = {};
+      document.querySelectorAll('#colorRowsContainer .color-row').forEach(row => {
+        const c = row.querySelector('.c-name').value.trim();
+        const q = Math.max(0, parseInt(row.querySelector('.c-qty').value) || 0);
+        if (c) colorStock[c] = q;
+      });
+      if (Object.keys(colorStock).length === 0) {
+        showToast('Add at least one color', true);
+        return;
+      }
+      const colors = Object.keys(colorStock);
+      const stock = Object.values(colorStock).reduce((s, n) => s + n, 0);
+
       if (editingItemId) {
         const idx = inventory.findIndex(i => i.id === editingItemId);
-        if (idx !== -1) inventory[idx] = { ...inventory[idx], name, colors: colors.length ? colors : ['Default'], cost, price, stock };
+        if (idx !== -1) inventory[idx] = { ...inventory[idx], name, colorStock, colors, cost, price, stock };
         showToast('Item updated');
       } else {
-        inventory.push({ id: 'i' + Date.now(), name, colors: colors.length ? colors : ['Default'], cost, price, stock });
+        inventory.push({ id: 'i' + Date.now(), name, colorStock, colors, cost, price, stock });
         showToast('Item added');
       }
       saveAll(); closeItemModal(); renderAll();
@@ -1111,7 +1240,7 @@
     }
     function confirmResetDemo() {
       openConfirm('Reset all data back to demo items & orders?', () => {
-        inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+        inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY)).map(normalizeItem);
         orders = getDefaultOrders();
         saveAll(); renderAll(); showToast('Demo data restored');
       });
@@ -1131,8 +1260,8 @@
       showToast('Orders CSV exported');
     }
     function exportInventoryCSV() {
-      const rows = [['Model','Colors','Cost','Price','Stock']];
-      inventory.forEach(i => rows.push([i.name,i.colors.join(' / '),i.cost,i.price,i.stock]));
+      const rows = [['Model','Color Stock','Cost','Price','Total Stock']];
+      inventory.forEach(i => rows.push([i.name,serializeColorsForSheet(i),i.cost,i.price,i.stock]));
       downloadCSV('iem_corner_inventory.csv', rows);
       showToast('Inventory CSV exported');
     }
