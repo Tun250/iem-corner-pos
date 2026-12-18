@@ -109,12 +109,18 @@
           <p id="roleBadgeText" class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">STAFF MODE • SIMPLE POS</p>
         </div>
       </div>
-      <button onclick="logout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#18181c] border border-[#27272d] text-xs font-semibold text-zinc-200 hover:border-[#facc15]/60 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#facc15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-        <span>Lock</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="pullFromCloud(true)" id="syncBtn" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#18181c] border border-[#27272d] text-[11px] font-semibold text-zinc-300 hover:border-[#facc15]/60 transition-colors" title="Sync with Google Sheet">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="syncLabel">Sync</span>
+        </button>
+        <button onclick="logout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#18181c] border border-[#27272d] text-xs font-semibold text-zinc-200 hover:border-[#facc15]/60 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#facc15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Lock</span>
+        </button>
+      </div>
     </header>
 
     <!-- Main Content -->
@@ -281,7 +287,9 @@
         </div>
 
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-white">Data &amp; Export</h3>
+          <h3 class="text-sm font-bold text-white">Google Sheet Sync &amp; Data</h3>
+          <button onclick="pushToCloud(true)" class="w-full bg-[#facc15]/15 border border-[#facc15]/50 text-[#facc15] font-bold text-xs py-2.5 rounded-xl hover:bg-[#facc15]/25">Force Push Local Data to Sheet</button>
+          <button onclick="pullFromCloud(true)" class="w-full bg-[#0d0d0f] border border-[#27272d] text-white font-semibold text-xs py-2.5 rounded-xl hover:border-[#facc15]">Force Pull Latest from Sheet</button>
           <button onclick="exportOrdersCSV()" class="w-full bg-[#0d0d0f] border border-[#27272d] text-white font-semibold text-xs py-2.5 rounded-xl hover:border-[#facc15]">Export Orders CSV</button>
           <button onclick="exportInventoryCSV()" class="w-full bg-[#0d0d0f] border border-[#27272d] text-white font-semibold text-xs py-2.5 rounded-xl hover:border-[#facc15]">Export Inventory CSV</button>
           <button onclick="confirmResetDemo()" class="w-full bg-red-500/10 border border-red-500/40 text-red-400 font-semibold text-xs py-2.5 rounded-xl hover:bg-red-500/20">Reset Demo Data</button>
@@ -361,9 +369,9 @@
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Payment</label>
           <select id="salePayment" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
+            <option value="Cash">Cash</option>
             <option value="KPay">KPay</option>
             <option value="WavePay">WavePay</option>
-            <option value="COD">COD</option>
           </select>
         </div>
       </div>
@@ -420,6 +428,8 @@
   </div>
 
   <script>
+    const SYNC_URL = 'https://script.google.com/macros/s/AKfycbySJ-CYNqI1AXw864EAT4AE1DjlM_zRvSXcpZX6rQ0ZuX0DC3POVbFJEm_xWVy8TkQz/exec';
+
     const STORAGE_KEYS = {
       inventory: 'iem_pos_inventory_v2',
       orders: 'iem_pos_orders_v2',
@@ -452,7 +462,7 @@
       const today = getTodayISO();
       return [
         { id: 'o1', date: today, modelId: '1', model: 'QKZ AK6 Pro', color: 'Black', qty: 1, unitPrice: 40000, unitCost: 22000, totalSale: 40000, totalProfit: 18000, customerName: 'Mg Mg', customerPhone: '0912345678', customerAddress: '123 Bagan, Alone, Yangon', platform: 'Telegram', payment: 'KPay' },
-        { id: 'o2', date: '2026-12-10', modelId: '4', model: 'CCA CRA Pro', color: 'Black', qty: 1, unitPrice: 75000, unitCost: 48000, totalSale: 75000, totalProfit: 27000, customerName: 'Su Su', customerPhone: '0998765432', customerAddress: 'Hledan, Yangon', platform: 'TikTok', payment: 'COD' },
+        { id: 'o2', date: '2026-12-10', modelId: '4', model: 'CCA CRA Pro', color: 'Black', qty: 1, unitPrice: 75000, unitCost: 48000, totalSale: 75000, totalProfit: 27000, customerName: 'Su Su', customerPhone: '0998765432', customerAddress: 'Hledan, Yangon', platform: 'TikTok', payment: 'Cash' },
         { id: 'o3', date: '2026-11-22', modelId: '2', model: 'KZ EDX Lite', color: 'Transparent', qty: 2, unitPrice: 37000, unitCost: 20000, totalSale: 74000, totalProfit: 34000, customerName: 'Kyaw Kyaw', customerPhone: '0944556677', customerAddress: 'Mandalay', platform: 'FB', payment: 'WavePay' },
         { id: 'o4', date: '2026-10-15', modelId: '3', model: 'KZ EDX Pro', color: 'Cyan', qty: 1, unitPrice: 45000, unitCost: 25000, totalSale: 45000, totalProfit: 20000, customerName: 'Hla Hla', customerPhone: '0922334455', customerAddress: 'Tamwe, Yangon', platform: 'Telegram', payment: 'KPay' }
       ];
@@ -471,6 +481,7 @@
     let editingItemId = null;
     let reportMode = 'monthly';
     let confirmAction = null;
+    let isSyncing = false;
 
     function loadJSON(key, fallback) {
       try {
@@ -480,10 +491,108 @@
         return JSON.parse(JSON.stringify(fallback));
       }
     }
-    function saveAll() {
+
+    function saveLocal() {
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
       localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
+    }
+
+    function saveAll() {
+      saveLocal();
+      pushToCloud(false);
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncLabel');
+      if (!dot || !lbl) return;
+      lbl.textContent = text;
+      if (state === 'ok') dot.className = 'w-2 h-2 rounded-full bg-green-400';
+      else if (state === 'busy') dot.className = 'w-2 h-2 rounded-full bg-[#facc15] animate-pulse';
+      else if (state === 'err') dot.className = 'w-2 h-2 rounded-full bg-red-400';
+      else dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+    }
+
+    async function pullFromCloud(notify = false) {
+      if (!SYNC_URL || isSyncing) return;
+      isSyncing = true;
+      setSyncStatus('busy', 'Syncing...');
+      try {
+        const res = await fetch(`${SYNC_URL}?action=getAll&t=${Date.now()}`);
+        const data = await res.json();
+        let changed = false;
+        if (Array.isArray(data.inventory) && data.inventory.length > 0) {
+          inventory = data.inventory.map(i => ({
+            id: String(i.id),
+            name: String(i.name || ''),
+            colors: Array.isArray(i.colors) ? i.colors : String(i.colors || 'Default').split(',').map(c => c.trim()).filter(Boolean),
+            cost: Number(i.cost) || 0,
+            price: Number(i.price) || 0,
+            stock: Number(i.stock) || 0
+          }));
+          changed = true;
+        }
+        if (Array.isArray(data.orders) && data.orders.length > 0) {
+          orders = data.orders.map(o => ({
+            id: String(o.id),
+            date: String(o.date || getTodayISO()).slice(0, 10),
+            modelId: String(o.modelId || ''),
+            model: String(o.model || ''),
+            color: String(o.color || ''),
+            qty: Number(o.qty) || 1,
+            unitPrice: Number(o.unitPrice) || 0,
+            unitCost: Number(o.unitCost) || 0,
+            totalSale: Number(o.totalSale) || 0,
+            totalProfit: Number(o.totalProfit) || 0,
+            customerName: String(o.customerName || ''),
+            customerPhone: String(o.customerPhone || ''),
+            customerAddress: String(o.customerAddress || ''),
+            platform: String(o.platform || 'Telegram'),
+            payment: String(o.payment || 'Cash')
+          }));
+          changed = true;
+        }
+        if (data.settings && Object.keys(data.settings).length > 0) {
+          settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          changed = true;
+        }
+        if (changed) {
+          saveLocal();
+          if (currentRole) renderAll();
+          setSyncStatus('ok', 'Synced');
+          if (notify) showToast('Synced from Google Sheet');
+        } else {
+          setSyncStatus('ok', 'Empty');
+          if (notify) showToast('Sheet is empty — push data first');
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline');
+        if (notify) showToast('Sync failed (offline)', true);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToCloud(notify = false) {
+      if (!SYNC_URL) return;
+      setSyncStatus('busy', 'Saving...');
+      try {
+        const res = await fetch(SYNC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'syncAll', inventory, orders, settings })
+        });
+        if (res.ok) {
+          setSyncStatus('ok', 'Synced');
+          if (notify) showToast('Pushed to Google Sheet');
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline');
+        if (notify) showToast('Could not push to Sheet', true);
+      }
     }
 
     // TOAST
@@ -542,19 +651,10 @@
       enteredPin += d;
       document.getElementById('pinError').textContent = '';
       renderPinDots();
-      if (enteredPin.length === maxLen) {
-        setTimeout(verifyPin, 120);
-      }
+      if (enteredPin.length === maxLen) setTimeout(verifyPin, 120);
     }
-    function deletePin() {
-      enteredPin = enteredPin.slice(0, -1);
-      renderPinDots();
-    }
-    function clearPin() {
-      enteredPin = '';
-      document.getElementById('pinError').textContent = '';
-      renderPinDots();
-    }
+    function deletePin() { enteredPin = enteredPin.slice(0, -1); renderPinDots(); }
+    function clearPin() { enteredPin = ''; document.getElementById('pinError').textContent = ''; renderPinDots(); }
 
     function verifyPin() {
       const expected = loginRole === 'admin' ? String(settings.adminPin) : String(settings.staffPin);
@@ -565,6 +665,7 @@
         applyRoleUI();
         switchTab('pos');
         renderAll();
+        pullFromCloud(false);
       } else {
         document.getElementById('pinError').textContent = 'Incorrect PIN';
         const c = document.getElementById('pinDotsContainer');
@@ -676,14 +777,12 @@
         document.getElementById('saleCustName').value = '';
         document.getElementById('saleCustPhone').value = '';
         document.getElementById('saleCustAddress').value = '';
+        document.getElementById('salePayment').value = 'Cash';
       }
       updateSaleTotal();
       document.getElementById('saleModal').classList.remove('hidden');
     }
-    function closeSaleModal() {
-      document.getElementById('saleModal').classList.add('hidden');
-      editingOrderId = null;
-    }
+    function closeSaleModal() { document.getElementById('saleModal').classList.add('hidden'); editingOrderId = null; }
     function onSaleModelChange(selectedColor = null) {
       const item = inventory.find(i => i.id === document.getElementById('saleModelSelect').value);
       const colSel = document.getElementById('saleColorSelect');
@@ -695,8 +794,7 @@
     function updateSaleTotal() {
       const item = inventory.find(i => i.id === document.getElementById('saleModelSelect').value);
       const qty = Math.max(1, parseInt(document.getElementById('saleQtyInput').value) || 1);
-      const total = item ? item.price * qty : 0;
-      document.getElementById('saleTotalPreview').textContent = `${total.toLocaleString()} Ks`;
+      document.getElementById('saleTotalPreview').textContent = `${(item ? item.price * qty : 0).toLocaleString()} Ks`;
     }
     function submitSale() {
       const modelId = document.getElementById('saleModelSelect').value;
@@ -757,10 +855,7 @@
       });
       renderOrders();
     }
-    function clearDateFilter() {
-      document.getElementById('orderDateFilter').value = '';
-      renderOrders();
-    }
+    function clearDateFilter() { document.getElementById('orderDateFilter').value = ''; renderOrders(); }
     function renderOrders() {
       const df = document.getElementById('orderDateFilter').value;
       const list = document.getElementById('ordersList');
@@ -1048,10 +1143,7 @@
       confirmAction = cb;
       document.getElementById('confirmModal').classList.remove('hidden');
     }
-    function closeConfirm() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      confirmAction = null;
-    }
+    function closeConfirm() { document.getElementById('confirmModal').classList.add('hidden'); confirmAction = null; }
     document.getElementById('confirmYesBtn').addEventListener('click', () => {
       if (confirmAction) confirmAction();
       closeConfirm();
@@ -1059,6 +1151,7 @@
 
     // INIT
     renderPinDots();
+    pullFromCloud(false);
   </script>
 </body>
 </html>
