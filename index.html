@@ -106,7 +106,7 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold leading-tight tracking-tight"><span class="text-[#facc15]">IEM</span> CORNER</h1>
-          <p id="roleBadgeText" class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">STAFF MODE • SIMPLE POS</p>
+          <p id="roleBadgeText" class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">STAFF MODE • SALES &amp; COUNTER</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -189,7 +189,8 @@
           </div>
           <div>
             <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Delivery Address</label>
-            <input id="ctrCustAddress" type="text" placeholder="Yangon..." class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+            <textarea id="ctrCustAddress" rows="5" placeholder="House / Street / Township / City..."
+              class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none focus:border-[#facc15] resize-y"></textarea>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -356,23 +357,19 @@
 
     <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0d0d0f]/95 backdrop-blur-md border-t border-[#27272d] px-2 py-2 flex items-center justify-around">
-      <!-- Staff Only: POS -->
       <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn staff-only flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#facc15]">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span class="text-[10px] font-bold">POS</span>
       </button>
-      <!-- Staff Only: Counter -->
       <button onclick="switchTab('counter')" data-tab="counter" class="nav-btn staff-only relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span id="counterBadge" class="hidden absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#facc15] text-black text-[9px] font-extrabold flex items-center justify-center">0</span>
         <span class="text-[10px] font-semibold">Counter</span>
       </button>
-      <!-- Both: Orders -->
       <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span class="text-[10px] font-semibold">Orders</span>
       </button>
-      <!-- Admin Only: Stock, Report, Settings -->
       <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn admin-only hidden flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         <span class="text-[10px] font-semibold">Stock</span>
@@ -417,9 +414,9 @@
     </div>
   </div>
 
-  <!-- ADMIN EDIT ORDER MODAL (Customer / Platform / Payment) -->
+  <!-- ADMIN EDIT ORDER MODAL -->
   <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
-    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up space-y-3">
+    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">Edit Order Details</h3>
         <button onclick="closeEditOrderModal()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
@@ -436,7 +433,7 @@
       </div>
       <div>
         <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Delivery Address</label>
-        <input id="eoAddress" type="text" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+        <textarea id="eoAddress" rows="5" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none focus:border-[#facc15] resize-y"></textarea>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -536,6 +533,28 @@
       { id: '6', name: 'JCALLY JM07L DAC', colorStock: { Silver: 3 }, colors: ['Silver'], cost: 15000, price: 28000, stock: 3 }
     ];
 
+    function normalizeDateISO(val) {
+      if (!val) return getTodayISO();
+      const s = String(val).trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Yangon', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        return parts;
+      }
+      return getTodayISO();
+    }
+
+    function getTodayISO() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Yangon',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+    }
+
     function normalizeItem(raw) {
       let colorStock = {};
       if (raw.colorStock && typeof raw.colorStock === 'object' && Object.keys(raw.colorStock).length > 0) {
@@ -583,11 +602,6 @@
       item.stock = Object.values(item.colorStock || {}).reduce((s, n) => s + Number(n), 0);
     }
 
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
     function getDefaultOrders() {
       const today = getTodayISO();
       return [
@@ -600,8 +614,8 @@
 
     let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
     let inventory = loadJSON(STORAGE_KEYS.inventory, DEFAULT_INVENTORY).map(normalizeItem);
-    let orders = loadJSON(STORAGE_KEYS.orders, getDefaultOrders());
-    let counterCart = []; // Staff multi-item cart: [{ modelId, model, color, qty, unitPrice, unitCost }]
+    let orders = loadJSON(STORAGE_KEYS.orders, getDefaultOrders()).map(o => ({ ...o, date: normalizeDateISO(o.date) }));
+    let counterCart = [];
 
     let loginRole = 'staff';
     let enteredPin = '';
@@ -613,6 +627,7 @@
     let reportMode = 'monthly';
     let confirmAction = null;
     let isSyncing = false;
+    let lastLocalMutationAt = 0;
 
     function loadJSON(key, fallback) {
       try {
@@ -630,6 +645,7 @@
     }
 
     function saveAll() {
+      lastLocalMutationAt = Date.now();
       saveLocal();
       pushToCloud(false);
     }
@@ -647,11 +663,17 @@
 
     async function pullFromCloud(notify = false) {
       if (!SYNC_URL || isSyncing) return;
+      const startedAt = Date.now();
       isSyncing = true;
       setSyncStatus('busy', 'Syncing...');
       try {
         const res = await fetch(`${SYNC_URL}?action=getAll&t=${Date.now()}`);
         const data = await res.json();
+        // Ignore stale responses if a local sale happened while fetching
+        if (!notify && lastLocalMutationAt > startedAt) {
+          setSyncStatus('ok', 'Synced');
+          return;
+        }
         let changed = false;
         if (Array.isArray(data.inventory) && data.inventory.length > 0) {
           inventory = data.inventory.map(normalizeItem);
@@ -660,7 +682,7 @@
         if (Array.isArray(data.orders) && data.orders.length > 0) {
           orders = data.orders.map(o => ({
             id: String(o.id),
-            date: String(o.date || getTodayISO()).slice(0, 10),
+            date: normalizeDateISO(o.date),
             modelId: String(o.modelId || ''),
             model: String(o.model || ''),
             color: String(o.color || ''),
@@ -687,7 +709,7 @@
           setSyncStatus('ok', 'Synced');
           if (notify) showToast('Synced from Google Sheet');
         } else {
-          setSyncStatus('ok', 'Empty');
+          setSyncStatus('ok', 'Synced');
           if (notify) showToast('Sheet is empty — push data first');
         }
       } catch (err) {
@@ -795,7 +817,6 @@
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         applyRoleUI();
-        // Admin opens directly to Orders (no POS); Staff opens to POS
         switchTab(currentRole === 'admin' ? 'orders' : 'pos');
         renderAll();
         pullFromCloud(false);
@@ -855,10 +876,10 @@
     function renderSummary() {
       const today = getTodayISO();
       document.getElementById('todayDateLabel').textContent = today;
-      const todays = orders.filter(o => o.date === today);
-      const units = todays.reduce((s, o) => s + Number(o.qty), 0);
-      const rev = todays.reduce((s, o) => s + Number(o.totalSale), 0);
-      const prof = todays.reduce((s, o) => s + Number(o.totalProfit || 0), 0);
+      const todays = orders.filter(o => normalizeDateISO(o.date) === today);
+      const units = todays.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      const rev = todays.reduce((s, o) => s + (Number(o.totalSale) || 0), 0);
+      const prof = todays.reduce((s, o) => s + (Number(o.totalProfit) || 0), 0);
       document.getElementById('sumSold').textContent = units;
       document.getElementById('sumRevenue').textContent = rev.toLocaleString();
       document.getElementById('sumProfit').textContent = prof.toLocaleString();
@@ -939,14 +960,7 @@
       if (existing) {
         existing.qty = newQty;
       } else {
-        counterCart.push({
-          modelId: item.id,
-          model: item.name,
-          color,
-          qty,
-          unitPrice: item.price,
-          unitCost: item.cost
-        });
+        counterCart.push({ modelId: item.id, model: item.name, color, qty, unitPrice: item.price, unitCost: item.cost });
       }
       closeAddCartModal();
       renderCounter();
@@ -996,40 +1010,20 @@
       const item = inventory.find(i => i.id === c.modelId);
       const stockAvail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
       const next = c.qty + delta;
-      if (next <= 0) {
-        counterCart.splice(idx, 1);
-      } else if (next > stockAvail) {
-        showToast(`Only ${stockAvail} ${c.color} in stock!`, true);
-        return;
-      } else {
-        c.qty = next;
-      }
+      if (next <= 0) counterCart.splice(idx, 1);
+      else if (next > stockAvail) { showToast(`Only ${stockAvail} ${c.color} in stock!`, true); return; }
+      else c.qty = next;
       renderCounter();
     }
-
-    function removeCounterItem(idx) {
-      counterCart.splice(idx, 1);
-      renderCounter();
-    }
-
-    function clearCounter() {
-      counterCart = [];
-      renderCounter();
-    }
+    function removeCounterItem(idx) { counterCart.splice(idx, 1); renderCounter(); }
+    function clearCounter() { counterCart = []; renderCounter(); }
 
     function checkoutCounter() {
-      if (!counterCart.length) {
-        showToast('Add at least one item to Counter', true);
-        return;
-      }
-      // Verify stock for all items before committing
+      if (!counterCart.length) { showToast('Add at least one item to Counter', true); return; }
       for (const c of counterCart) {
         const item = inventory.find(i => i.id === c.modelId);
         const avail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
-        if (!item || avail < c.qty) {
-          showToast(`Not enough stock for ${c.model} (${c.color})`, true);
-          return;
-        }
+        if (!item || avail < c.qty) { showToast(`Not enough stock for ${c.model} (${c.color})`, true); return; }
       }
 
       const customerName = document.getElementById('ctrCustName').value.trim() || 'Walk-in';
@@ -1042,7 +1036,6 @@
       const totalSale = counterCart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
       const totalProfit = counterCart.reduce((s, c) => s + (c.unitPrice - c.unitCost) * c.qty, 0);
 
-      // Deduct stock per color
       counterCart.forEach(c => {
         const item = inventory.find(i => i.id === c.modelId);
         if (item) {
@@ -1056,9 +1049,7 @@
         id: 'o' + Date.now(),
         date: getTodayISO(),
         modelId: isSingle ? counterCart[0].modelId : 'multi',
-        model: isSingle
-          ? counterCart[0].model
-          : counterCart.map(c => `${c.model} (${c.color}) x${c.qty}`).join(' + '),
+        model: isSingle ? counterCart[0].model : counterCart.map(c => `${c.model} (${c.color}) x${c.qty}`).join(' + '),
         color: isSingle ? counterCart[0].color : 'Multi',
         qty: totalQty,
         unitPrice: isSingle ? counterCart[0].unitPrice : totalSale,
@@ -1101,7 +1092,7 @@
       const list = document.getElementById('ordersList');
       const isAdmin = currentRole === 'admin';
       const filtered = orders.filter(o => {
-        if (df && o.date !== df) return false;
+        if (df && normalizeDateISO(o.date) !== df) return false;
         if (platformFilter !== 'All' && o.platform !== platformFilter) return false;
         return true;
       });
@@ -1115,11 +1106,11 @@
             <div>
               <p class="text-sm font-bold text-white leading-snug">${o.model}${o.color !== 'Multi' ? ` <span class="text-xs font-medium text-zinc-400">(${o.color}) x${o.qty}</span>` : ` <span class="text-xs font-medium text-zinc-400">(${o.qty} pcs)</span>`}</p>
               <p class="text-[11px] text-zinc-400 mt-0.5">${o.customerName} • ${o.customerPhone}</p>
-              <p class="text-[11px] text-zinc-500">${o.customerAddress}</p>
+              <p class="text-[11px] text-zinc-400 whitespace-pre-line mt-0.5">${o.customerAddress}</p>
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-extrabold text-[#facc15]">${Number(o.totalSale).toLocaleString()} Ks</p>
-              <p class="text-[10px] text-zinc-500">${o.date}</p>
+              <p class="text-[10px] text-zinc-500">${normalizeDateISO(o.date)}</p>
             </div>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-[#27272d]">
@@ -1150,10 +1141,7 @@
       document.getElementById('eoPayment').value = o.payment;
       document.getElementById('editOrderModal').classList.remove('hidden');
     }
-    function closeEditOrderModal() {
-      document.getElementById('editOrderModal').classList.add('hidden');
-      editingOrderId = null;
-    }
+    function closeEditOrderModal() { document.getElementById('editOrderModal').classList.add('hidden'); editingOrderId = null; }
     function saveOrderEdit() {
       const idx = orders.findIndex(o => o.id === editingOrderId);
       if (idx === -1) return;
@@ -1165,18 +1153,13 @@
         platform: document.getElementById('eoPlatform').value,
         payment: document.getElementById('eoPayment').value
       };
-      saveAll();
-      closeEditOrderModal();
-      renderOrders();
-      showToast('Order updated');
+      saveAll(); closeEditOrderModal(); renderOrders(); showToast('Order updated');
     }
 
     function copyLabel(orderId) {
       const order = orders.find(o => o.id === orderId);
       if (!order) return;
-      const itemsLine = order.color === 'Multi'
-        ? order.model
-        : `${order.model} (${order.color}) x${order.qty}`;
+      const itemsLine = order.color === 'Multi' ? order.model : `${order.model} (${order.color}) x${order.qty}`;
       const label = [
         settings.shopName || 'IEM CORNER',
         settings.shopPhone || '09773693990',
@@ -1217,8 +1200,7 @@
     function renderInventory() {
       const q = (document.getElementById('invSearch').value || '').toLowerCase();
       document.getElementById('invTotalModels').textContent = inventory.length;
-      const lowColors = inventory.reduce((count, i) =>
-        count + Object.values(i.colorStock || {}).filter(v => Number(v) <= 3).length, 0);
+      const lowColors = inventory.reduce((count, i) => count + Object.values(i.colorStock || {}).filter(v => Number(v) <= 3).length, 0);
       document.getElementById('invLowStock').textContent = lowColors;
 
       const list = document.getElementById('invList');
@@ -1268,9 +1250,7 @@
 
     function updateItemStockPreview() {
       let total = 0;
-      document.querySelectorAll('#colorRowsContainer .c-qty').forEach(inp => {
-        total += Math.max(0, parseInt(inp.value) || 0);
-      });
+      document.querySelectorAll('#colorRowsContainer .c-qty').forEach(inp => { total += Math.max(0, parseInt(inp.value) || 0); });
       document.getElementById('itemTotalStockPreview').textContent = `${total} pcs`;
     }
 
@@ -1308,10 +1288,7 @@
         const q = Math.max(0, parseInt(row.querySelector('.c-qty').value) || 0);
         if (c) colorStock[c] = q;
       });
-      if (Object.keys(colorStock).length === 0) {
-        showToast('Add at least one color', true);
-        return;
-      }
+      if (Object.keys(colorStock).length === 0) { showToast('Add at least one color', true); return; }
       const colors = Object.keys(colorStock);
       const stock = Object.values(colorStock).reduce((s, n) => s + n, 0);
 
@@ -1348,14 +1325,17 @@
     function populateReportPeriods() {
       const sel = document.getElementById('reportPeriodSelect');
       const set = new Set();
-      orders.forEach(o => set.add(reportMode === 'monthly' ? o.date.slice(0, 7) : o.date.slice(0, 4)));
+      orders.forEach(o => {
+        const d = normalizeDateISO(o.date);
+        set.add(reportMode === 'monthly' ? d.slice(0, 7) : d.slice(0, 4));
+      });
       set.add(reportMode === 'monthly' ? getTodayISO().slice(0, 7) : getTodayISO().slice(0, 4));
       const vals = Array.from(set).sort().reverse();
       sel.innerHTML = vals.map(v => `<option value="${v}">${v}</option>`).join('');
     }
     function renderReport() {
       const period = document.getElementById('reportPeriodSelect').value;
-      const filtered = orders.filter(o => o.date.startsWith(period));
+      const filtered = orders.filter(o => normalizeDateISO(o.date).startsWith(period));
       const units = filtered.reduce((s, o) => s + Number(o.qty), 0);
       const rev = filtered.reduce((s, o) => s + Number(o.totalSale), 0);
       const prof = filtered.reduce((s, o) => s + Number(o.totalProfit || 0), 0);
@@ -1372,7 +1352,8 @@
       if (reportMode === 'monthly') {
         buckets = [{ lbl: 'W1', r: 0, p: 0 }, { lbl: 'W2', r: 0, p: 0 }, { lbl: 'W3', r: 0, p: 0 }, { lbl: 'W4', r: 0, p: 0 }];
         filtered.forEach(o => {
-          const d = parseInt(o.date.slice(8, 10));
+          const iso = normalizeDateISO(o.date);
+          const d = parseInt(iso.slice(8, 10));
           const b = d <= 7 ? 0 : d <= 14 ? 1 : d <= 21 ? 2 : 3;
           buckets[b].r += Number(o.totalSale);
           buckets[b].p += Number(o.totalProfit || 0);
@@ -1381,7 +1362,8 @@
         const names = ['J','F','M','A','M','J','J','A','S','O','N','D'];
         buckets = names.map(n => ({ lbl: n, r: 0, p: 0 }));
         filtered.forEach(o => {
-          const m = parseInt(o.date.slice(5, 7)) - 1;
+          const iso = normalizeDateISO(o.date);
+          const m = parseInt(iso.slice(5, 7)) - 1;
           if (buckets[m]) { buckets[m].r += Number(o.totalSale); buckets[m].p += Number(o.totalProfit || 0); }
         });
       }
@@ -1452,7 +1434,7 @@
     }
     function exportOrdersCSV() {
       const rows = [['Date','Model','Color','Qty','Total','Profit','Customer','Phone','Address','Platform','Payment']];
-      orders.forEach(o => rows.push([o.date,o.model,o.color,o.qty,o.totalSale,o.totalProfit,o.customerName,o.customerPhone,o.customerAddress,o.platform,o.payment]));
+      orders.forEach(o => rows.push([normalizeDateISO(o.date),o.model,o.color,o.qty,o.totalSale,o.totalProfit,o.customerName,o.customerPhone,o.customerAddress,o.platform,o.payment]));
       downloadCSV('iem_corner_orders.csv', rows);
       showToast('Orders CSV exported');
     }
