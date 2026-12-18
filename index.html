@@ -150,7 +150,7 @@
         </div>
       </section>
 
-      <!-- TAB 1: POS -->
+      <!-- TAB 1: POS (STAFF ONLY) -->
       <section id="tabPos" class="space-y-3">
         <div class="relative">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -160,7 +160,63 @@
         <div id="posGrid" class="grid grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- TAB 2: ORDERS -->
+      <!-- TAB 2: COUNTER / CART (STAFF ONLY) -->
+      <section id="tabCounter" class="hidden space-y-4">
+        <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Counter Items</h2>
+            <button onclick="clearCounter()" class="text-[11px] font-semibold text-red-400 hover:underline">Clear All</button>
+          </div>
+          <div id="counterItemsList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-[#27272d]">
+            <span class="text-xs font-semibold text-zinc-400">Grand Total</span>
+            <span id="counterGrandTotal" class="text-lg font-extrabold text-[#facc15]">0 Ks</span>
+          </div>
+        </div>
+
+        <!-- Customer Checkout Form -->
+        <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Customer &amp; Payment</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Customer Name</label>
+              <input id="ctrCustName" type="text" placeholder="Mg Mg" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Phone</label>
+              <input id="ctrCustPhone" type="text" placeholder="09..." class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Delivery Address</label>
+            <input id="ctrCustAddress" type="text" placeholder="Yangon..." class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Platform</label>
+              <select id="ctrPlatform" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
+                <option value="Telegram">Telegram</option>
+                <option value="TikTok">TikTok</option>
+                <option value="FB">FB</option>
+                <option value="Walkin">Walkin</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Payment</label>
+              <select id="ctrPayment" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
+                <option value="Cash">Cash</option>
+                <option value="KPay">KPay</option>
+                <option value="WavePay">WavePay</option>
+              </select>
+            </div>
+          </div>
+          <button onclick="checkoutCounter()" class="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-extrabold text-sm py-3 rounded-xl transition-colors">
+            COMPLETE SALE
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 3: ORDERS -->
       <section id="tabOrders" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <input id="orderDateFilter" type="date" onchange="renderOrders()"
@@ -173,11 +229,12 @@
           <button onclick="setPlatformFilter('TikTok')" data-pfilter="TikTok" class="pfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181c] border border-[#27272d] text-zinc-300">TikTok</button>
           <button onclick="setPlatformFilter('Telegram')" data-pfilter="Telegram" class="pfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181c] border border-[#27272d] text-zinc-300">Telegram</button>
           <button onclick="setPlatformFilter('FB')" data-pfilter="FB" class="pfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181c] border border-[#27272d] text-zinc-300">FB</button>
+          <button onclick="setPlatformFilter('Walkin')" data-pfilter="Walkin" class="pfilter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181c] border border-[#27272d] text-zinc-300">Walkin</button>
         </div>
         <div id="ordersList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 3: INVENTORY (ADMIN) -->
+      <!-- TAB 4: INVENTORY (ADMIN) -->
       <section id="tabInventory" class="hidden space-y-3">
         <div class="bg-[#18181c] border border-[#facc15]/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div>
@@ -194,7 +251,7 @@
         <div id="invList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 4: REPORT (ADMIN) -->
+      <!-- TAB 5: REPORT (ADMIN) -->
       <section id="tabReport" class="hidden space-y-4">
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -254,7 +311,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: SETTINGS (ADMIN) -->
+      <!-- TAB 6: SETTINGS (ADMIN) -->
       <section id="tabSettings" class="hidden space-y-4">
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-4 space-y-3">
           <h3 class="text-sm font-bold text-white">Delivery Label Settings</h3>
@@ -299,14 +356,23 @@
 
     <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0d0d0f]/95 backdrop-blur-md border-t border-[#27272d] px-2 py-2 flex items-center justify-around">
-      <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#facc15]">
+      <!-- Staff Only: POS -->
+      <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn staff-only flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#facc15]">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span class="text-[10px] font-bold">POS</span>
       </button>
+      <!-- Staff Only: Counter -->
+      <button onclick="switchTab('counter')" data-tab="counter" class="nav-btn staff-only relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span id="counterBadge" class="hidden absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#facc15] text-black text-[9px] font-extrabold flex items-center justify-center">0</span>
+        <span class="text-[10px] font-semibold">Counter</span>
+      </button>
+      <!-- Both: Orders -->
       <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span class="text-[10px] font-semibold">Orders</span>
       </button>
+      <!-- Admin Only: Stock, Report, Settings -->
       <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn admin-only hidden flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         <span class="text-[10px] font-semibold">Stock</span>
@@ -322,64 +388,76 @@
     </nav>
   </div>
 
-  <!-- SALE / EDIT ORDER MODAL -->
-  <div id="saleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
-    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up max-h-[90vh] overflow-y-auto space-y-3">
+  <!-- ADD TO COUNTER MODAL (STAFF) -->
+  <div id="addCartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up space-y-3">
       <div class="flex items-center justify-between">
-        <h3 id="saleModalTitle" class="text-base font-extrabold text-white">New Sale</h3>
-        <button onclick="closeSaleModal()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
+        <h3 class="text-base font-extrabold text-white">Add to Counter</h3>
+        <button onclick="closeAddCartModal()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
       </div>
       <div>
         <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Model</label>
-        <select id="saleModelSelect" onchange="onSaleModelChange()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
+        <select id="cartModelSelect" onchange="onCartModelChange()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Color (Stock)</label>
-          <select id="saleColorSelect" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
+          <select id="cartColorSelect" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
         </div>
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Qty</label>
-          <input id="saleQtyInput" type="number" min="1" value="1" oninput="updateSaleTotal()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+          <input id="cartQtyInput" type="number" min="1" value="1" oninput="updateCartModalSubtotal()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
+      </div>
+      <div class="bg-[#0d0d0f] border border-[#27272d] rounded-xl p-3 flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-400">Subtotal</span>
+        <span id="cartModalSubtotal" class="text-lg font-extrabold text-[#facc15]">0 Ks</span>
+      </div>
+      <button onclick="confirmAddToCounter()" class="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-extrabold text-sm py-3 rounded-xl transition-colors">ADD TO COUNTER</button>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT ORDER MODAL (Customer / Platform / Payment) -->
+  <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#18181c] border-t border-[#27272d] rounded-t-3xl p-5 animate-slide-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Edit Order Details</h3>
+        <button onclick="closeEditOrderModal()" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Customer Name</label>
-          <input id="saleCustName" type="text" placeholder="Mg Mg" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+          <input id="eoName" type="text" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Phone</label>
-          <input id="saleCustPhone" type="text" placeholder="09..." class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+          <input id="eoPhone" type="text" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
       </div>
       <div>
         <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Delivery Address</label>
-        <input id="saleCustAddress" type="text" placeholder="Yangon..." class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
+        <input id="eoAddress" type="text" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Platform</label>
-          <select id="salePlatform" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
+          <select id="eoPlatform" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
             <option value="Telegram">Telegram</option>
             <option value="TikTok">TikTok</option>
             <option value="FB">FB</option>
+            <option value="Walkin">Walkin</option>
           </select>
         </div>
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Payment</label>
-          <select id="salePayment" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
+          <select id="eoPayment" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]">
             <option value="Cash">Cash</option>
             <option value="KPay">KPay</option>
             <option value="WavePay">WavePay</option>
           </select>
         </div>
       </div>
-      <div class="bg-[#0d0d0f] border border-[#27272d] rounded-xl p-3 flex items-center justify-between">
-        <span class="text-xs font-semibold text-zinc-400">Total Sale</span>
-        <span id="saleTotalPreview" class="text-lg font-extrabold text-[#facc15]">0 Ks</span>
-      </div>
-      <button onclick="submitSale()" id="saleSubmitBtn" class="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-extrabold text-sm py-3 rounded-xl transition-colors">CONFIRM SALE</button>
+      <button onclick="saveOrderEdit()" class="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-extrabold text-sm py-3 rounded-xl transition-colors">SAVE CHANGES</button>
     </div>
   </div>
 
@@ -405,7 +483,6 @@
         </div>
       </div>
 
-      <!-- Color & Stock Rows -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-[11px] font-semibold text-zinc-400">Stock per Color</label>
@@ -459,7 +536,6 @@
       { id: '6', name: 'JCALLY JM07L DAC', colorStock: { Silver: 3 }, colors: ['Silver'], cost: 15000, price: 28000, stock: 3 }
     ];
 
-    // Helper: parse "Black:30, White:40" or ["Black", "White"] into { colorStock, colors, stock }
     function normalizeItem(raw) {
       let colorStock = {};
       if (raw.colorStock && typeof raw.colorStock === 'object' && Object.keys(raw.colorStock).length > 0) {
@@ -479,7 +555,6 @@
             if (name) colorStock[name] = Math.max(0, parseInt(cQty) || 0);
           });
         } else {
-          // Old data without per-color numbers: put existing total stock on the first color
           const total = Math.max(0, Number(raw.stock) || 0);
           const names = list.length ? list : ['Default'];
           names.forEach((n, idx) => { colorStock[n] = idx === 0 ? total : 0; });
@@ -519,13 +594,14 @@
         { id: 'o1', date: today, modelId: '1', model: 'QKZ AK6 Pro', color: 'Black', qty: 1, unitPrice: 40000, unitCost: 22000, totalSale: 40000, totalProfit: 18000, customerName: 'Mg Mg', customerPhone: '0912345678', customerAddress: '123 Bagan, Alone, Yangon', platform: 'Telegram', payment: 'KPay' },
         { id: 'o2', date: '2026-12-10', modelId: '4', model: 'CCA CRA Pro', color: 'Black', qty: 1, unitPrice: 75000, unitCost: 48000, totalSale: 75000, totalProfit: 27000, customerName: 'Su Su', customerPhone: '0998765432', customerAddress: 'Hledan, Yangon', platform: 'TikTok', payment: 'Cash' },
         { id: 'o3', date: '2026-11-22', modelId: '2', model: 'KZ EDX Lite', color: 'Transparent', qty: 2, unitPrice: 37000, unitCost: 20000, totalSale: 74000, totalProfit: 34000, customerName: 'Kyaw Kyaw', customerPhone: '0944556677', customerAddress: 'Mandalay', platform: 'FB', payment: 'WavePay' },
-        { id: 'o4', date: '2026-10-15', modelId: '3', model: 'KZ EDX Pro', color: 'Cyan', qty: 1, unitPrice: 45000, unitCost: 25000, totalSale: 45000, totalProfit: 20000, customerName: 'Hla Hla', customerPhone: '0922334455', customerAddress: 'Tamwe, Yangon', platform: 'Telegram', payment: 'KPay' }
+        { id: 'o4', date: '2026-10-15', modelId: '3', model: 'KZ EDX Pro', color: 'Cyan', qty: 1, unitPrice: 45000, unitCost: 25000, totalSale: 45000, totalProfit: 20000, customerName: 'Hla Hla', customerPhone: '0922334455', customerAddress: 'Tamwe, Yangon', platform: 'Walkin', payment: 'Cash' }
       ];
     }
 
     let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
     let inventory = loadJSON(STORAGE_KEYS.inventory, DEFAULT_INVENTORY).map(normalizeItem);
     let orders = loadJSON(STORAGE_KEYS.orders, getDefaultOrders());
+    let counterCart = []; // Staff multi-item cart: [{ modelId, model, color, qty, unitPrice, unitCost }]
 
     let loginRole = 'staff';
     let enteredPin = '';
@@ -719,7 +795,8 @@
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         applyRoleUI();
-        switchTab('pos');
+        // Admin opens directly to Orders (no POS); Staff opens to POS
+        switchTab(currentRole === 'admin' ? 'orders' : 'pos');
         renderAll();
         pullFromCloud(false);
       } else {
@@ -740,8 +817,9 @@
 
     function applyRoleUI() {
       const isAdmin = currentRole === 'admin';
-      document.getElementById('roleBadgeText').textContent = isAdmin ? 'ADMIN MODE • FULL ACCESS' : 'STAFF MODE • SALES ONLY';
+      document.getElementById('roleBadgeText').textContent = isAdmin ? 'ADMIN MODE • VIEW & MANAGE' : 'STAFF MODE • SALES & COUNTER';
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      document.querySelectorAll('.staff-only').forEach(el => el.classList.toggle('hidden', isAdmin));
       document.getElementById('exportCsvBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('sumProfitBox').classList.toggle('hidden', !isAdmin);
       document.getElementById('summaryGrid').className = isAdmin
@@ -750,8 +828,9 @@
     }
 
     function switchTab(tab) {
+      if (currentRole === 'admin' && (tab === 'pos' || tab === 'counter')) tab = 'orders';
       currentTab = tab;
-      ['pos', 'orders', 'inventory', 'report', 'settings'].forEach(t => {
+      ['pos', 'counter', 'orders', 'inventory', 'report', 'settings'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('tab' + cap).classList.toggle('hidden', t !== tab);
       });
@@ -760,6 +839,7 @@
         btn.classList.toggle('text-[#facc15]', active);
         btn.classList.toggle('text-zinc-400', !active);
       });
+      if (tab === 'counter') renderCounter();
       if (tab === 'report') { populateReportPeriods(); renderReport(); }
       if (tab === 'settings') loadSettingsForm();
     }
@@ -767,6 +847,7 @@
     function renderAll() {
       renderSummary();
       renderPosGrid();
+      renderCounter();
       renderOrders();
       if (currentRole === 'admin') renderInventory();
     }
@@ -783,7 +864,7 @@
       document.getElementById('sumProfit').textContent = prof.toLocaleString();
     }
 
-    // POS GRID
+    // POS GRID (STAFF)
     function renderPosGrid() {
       const q = (document.getElementById('posSearch').value || '').toLowerCase();
       const grid = document.getElementById('posGrid');
@@ -797,7 +878,7 @@
           `<span class="inline-block text-[10px] px-1.5 py-0.5 rounded bg-[#0d0d0f] ${qty <= 3 ? 'text-amber-300' : 'text-zinc-400'}">${c}: ${qty}</span>`
         ).join(' ');
         return `
-        <button onclick="openSaleModal('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''}
+        <button onclick="openAddCartModal('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''}
           class="text-left bg-[#18181c] border border-[#27272d] hover:border-[#facc15]/60 rounded-2xl p-3 transition-colors flex flex-col justify-between ${item.stock <= 0 ? 'opacity-40 cursor-not-allowed' : ''}">
           <div>
             <div class="flex items-start justify-between gap-1.5 mb-2">
@@ -806,122 +887,201 @@
             </div>
             <div class="flex flex-wrap gap-1 mb-2.5">${badges}</div>
           </div>
-          <p class="text-sm font-extrabold text-[#facc15]">${Number(item.price).toLocaleString()} Ks</p>
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-extrabold text-[#facc15]">${Number(item.price).toLocaleString()} Ks</p>
+            <span class="text-[10px] font-bold text-zinc-400">+ Add</span>
+          </div>
         </button>`;
       }).join('');
     }
 
-    // SALE MODAL
-    function openSaleModal(itemId = null, orderId = null) {
-      editingOrderId = orderId;
-      const sel = document.getElementById('saleModelSelect');
+    // ADD TO COUNTER MODAL
+    function openAddCartModal(itemId) {
+      const sel = document.getElementById('cartModelSelect');
       sel.innerHTML = inventory.map(i => `<option value="${i.id}">${i.name} (${i.stock} total - ${Number(i.price).toLocaleString()} Ks)</option>`).join('');
-
-      if (orderId) {
-        const o = orders.find(x => x.id === orderId);
-        if (!o) return;
-        document.getElementById('saleModalTitle').textContent = 'Edit Sale';
-        document.getElementById('saleSubmitBtn').textContent = 'UPDATE SALE';
-        sel.value = o.modelId;
-        onSaleModelChange(o.color);
-        document.getElementById('saleQtyInput').value = o.qty;
-        document.getElementById('saleCustName').value = o.customerName;
-        document.getElementById('saleCustPhone').value = o.customerPhone;
-        document.getElementById('saleCustAddress').value = o.customerAddress;
-        document.getElementById('salePlatform').value = o.platform;
-        document.getElementById('salePayment').value = o.payment;
-      } else {
-        document.getElementById('saleModalTitle').textContent = 'New Sale';
-        document.getElementById('saleSubmitBtn').textContent = 'CONFIRM SALE';
-        if (itemId) sel.value = itemId;
-        onSaleModelChange();
-        document.getElementById('saleQtyInput').value = 1;
-        document.getElementById('saleCustName').value = '';
-        document.getElementById('saleCustPhone').value = '';
-        document.getElementById('saleCustAddress').value = '';
-        document.getElementById('salePayment').value = 'Cash';
-      }
-      updateSaleTotal();
-      document.getElementById('saleModal').classList.remove('hidden');
+      if (itemId) sel.value = itemId;
+      onCartModelChange();
+      document.getElementById('cartQtyInput').value = 1;
+      updateCartModalSubtotal();
+      document.getElementById('addCartModal').classList.remove('hidden');
     }
-    function closeSaleModal() { document.getElementById('saleModal').classList.add('hidden'); editingOrderId = null; }
-    function onSaleModelChange(selectedColor = null) {
-      const item = inventory.find(i => i.id === document.getElementById('saleModelSelect').value);
-      const colSel = document.getElementById('saleColorSelect');
+    function closeAddCartModal() { document.getElementById('addCartModal').classList.add('hidden'); }
+    function onCartModelChange() {
+      const item = inventory.find(i => i.id === document.getElementById('cartModelSelect').value);
+      const colSel = document.getElementById('cartColorSelect');
       if (!item) { colSel.innerHTML = ''; return; }
       colSel.innerHTML = Object.entries(item.colorStock || {}).map(([c, qty]) =>
         `<option value="${c}">${c} (${qty} left)</option>`
       ).join('');
-      if (selectedColor && item.colorStock && item.colorStock[selectedColor] !== undefined) {
-        colSel.value = selectedColor;
-      } else {
-        // Default to first color that has stock > 0
-        const avail = Object.entries(item.colorStock || {}).find(([, q]) => q > 0);
-        if (avail) colSel.value = avail[0];
-      }
-      updateSaleTotal();
+      const avail = Object.entries(item.colorStock || {}).find(([, q]) => q > 0);
+      if (avail) colSel.value = avail[0];
+      updateCartModalSubtotal();
     }
-    function updateSaleTotal() {
-      const item = inventory.find(i => i.id === document.getElementById('saleModelSelect').value);
-      const qty = Math.max(1, parseInt(document.getElementById('saleQtyInput').value) || 1);
-      document.getElementById('saleTotalPreview').textContent = `${(item ? item.price * qty : 0).toLocaleString()} Ks`;
+    function updateCartModalSubtotal() {
+      const item = inventory.find(i => i.id === document.getElementById('cartModelSelect').value);
+      const qty = Math.max(1, parseInt(document.getElementById('cartQtyInput').value) || 1);
+      document.getElementById('cartModalSubtotal').textContent = `${(item ? item.price * qty : 0).toLocaleString()} Ks`;
     }
-    function submitSale() {
-      const modelId = document.getElementById('saleModelSelect').value;
+    function confirmAddToCounter() {
+      const modelId = document.getElementById('cartModelSelect').value;
       const item = inventory.find(i => i.id === modelId);
       if (!item) return;
-      const color = document.getElementById('saleColorSelect').value || 'Default';
-      const qty = Math.max(1, parseInt(document.getElementById('saleQtyInput').value) || 1);
-      const customerName = document.getElementById('saleCustName').value.trim() || 'Walk-in';
-      const customerPhone = document.getElementById('saleCustPhone').value.trim() || '-';
-      const customerAddress = document.getElementById('saleCustAddress').value.trim() || '-';
-      const platform = document.getElementById('salePlatform').value;
-      const payment = document.getElementById('salePayment').value;
+      const color = document.getElementById('cartColorSelect').value || 'Default';
+      const qty = Math.max(1, parseInt(document.getElementById('cartQtyInput').value) || 1);
+      const stockAvail = Number(item.colorStock[color]) || 0;
 
-      if (editingOrderId) {
-        const idx = orders.findIndex(o => o.id === editingOrderId);
-        if (idx === -1) return;
-        const old = orders[idx];
-        const oldItem = inventory.find(i => i.id === old.modelId);
-        if (oldItem) {
-          oldItem.colorStock[old.color] = (Number(oldItem.colorStock[old.color]) || 0) + Number(old.qty);
-          syncItemTotals(oldItem);
-        }
-        const avail = Number(item.colorStock[color]) || 0;
-        if (avail < qty) {
-          if (oldItem) {
-            oldItem.colorStock[old.color] = Math.max(0, (Number(oldItem.colorStock[old.color]) || 0) - Number(old.qty));
-            syncItemTotals(oldItem);
-          }
-          showToast(`Only ${avail} ${color} in stock!`, true);
+      const existing = counterCart.find(c => c.modelId === item.id && c.color === color);
+      const newQty = (existing ? existing.qty : 0) + qty;
+      if (newQty > stockAvail) {
+        showToast(`Only ${stockAvail} ${color} in stock!`, true);
+        return;
+      }
+      if (existing) {
+        existing.qty = newQty;
+      } else {
+        counterCart.push({
+          modelId: item.id,
+          model: item.name,
+          color,
+          qty,
+          unitPrice: item.price,
+          unitCost: item.cost
+        });
+      }
+      closeAddCartModal();
+      renderCounter();
+      showToast(`Added ${item.name} (${color}) to Counter`);
+    }
+
+    // COUNTER TAB
+    function renderCounter() {
+      const totalItems = counterCart.reduce((s, c) => s + c.qty, 0);
+      const badge = document.getElementById('counterBadge');
+      if (badge) {
+        badge.textContent = totalItems;
+        badge.classList.toggle('hidden', totalItems === 0);
+      }
+
+      const list = document.getElementById('counterItemsList');
+      if (!list) return;
+      if (!counterCart.length) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-zinc-500">Counter is empty. Add items from the POS tab.</div>`;
+        document.getElementById('counterGrandTotal').textContent = '0 Ks';
+        return;
+      }
+      let grandTotal = 0;
+      list.innerHTML = counterCart.map((c, idx) => {
+        const sub = c.unitPrice * c.qty;
+        grandTotal += sub;
+        return `
+        <div class="bg-[#0d0d0f] border border-[#27272d] rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-white">${c.model} <span class="text-zinc-400">(${c.color})</span></p>
+            <p class="text-[11px] text-[#facc15] font-semibold mt-0.5">${Number(sub).toLocaleString()} Ks</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeCounterQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-[#18181c] border border-[#27272d] text-white text-sm font-bold">-</button>
+            <span class="w-6 text-center text-xs font-bold text-white">${c.qty}</span>
+            <button onclick="changeCounterQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-[#18181c] border border-[#27272d] text-white text-sm font-bold">+</button>
+            <button onclick="removeCounterItem(${idx})" class="w-7 h-7 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold ml-1">&times;</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('counterGrandTotal').textContent = `${grandTotal.toLocaleString()} Ks`;
+    }
+
+    function changeCounterQty(idx, delta) {
+      const c = counterCart[idx];
+      if (!c) return;
+      const item = inventory.find(i => i.id === c.modelId);
+      const stockAvail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
+      const next = c.qty + delta;
+      if (next <= 0) {
+        counterCart.splice(idx, 1);
+      } else if (next > stockAvail) {
+        showToast(`Only ${stockAvail} ${c.color} in stock!`, true);
+        return;
+      } else {
+        c.qty = next;
+      }
+      renderCounter();
+    }
+
+    function removeCounterItem(idx) {
+      counterCart.splice(idx, 1);
+      renderCounter();
+    }
+
+    function clearCounter() {
+      counterCart = [];
+      renderCounter();
+    }
+
+    function checkoutCounter() {
+      if (!counterCart.length) {
+        showToast('Add at least one item to Counter', true);
+        return;
+      }
+      // Verify stock for all items before committing
+      for (const c of counterCart) {
+        const item = inventory.find(i => i.id === c.modelId);
+        const avail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
+        if (!item || avail < c.qty) {
+          showToast(`Not enough stock for ${c.model} (${c.color})`, true);
           return;
         }
-        item.colorStock[color] = avail - qty;
-        syncItemTotals(item);
-        orders[idx] = {
-          ...old, modelId: item.id, model: item.name, color, qty,
-          unitPrice: item.price, unitCost: item.cost,
-          totalSale: item.price * qty, totalProfit: (item.price - item.cost) * qty,
-          customerName, customerPhone, customerAddress, platform, payment
-        };
-        showToast('Order updated');
-      } else {
-        const avail = Number(item.colorStock[color]) || 0;
-        if (avail < qty) { showToast(`Only ${avail} ${color} in stock!`, true); return; }
-        item.colorStock[color] = avail - qty;
-        syncItemTotals(item);
-        orders.unshift({
-          id: 'o' + Date.now(), date: getTodayISO(),
-          modelId: item.id, model: item.name, color, qty,
-          unitPrice: item.price, unitCost: item.cost,
-          totalSale: item.price * qty, totalProfit: (item.price - item.cost) * qty,
-          customerName, customerPhone, customerAddress, platform, payment
-        });
-        showToast('Sale recorded');
       }
+
+      const customerName = document.getElementById('ctrCustName').value.trim() || 'Walk-in';
+      const customerPhone = document.getElementById('ctrCustPhone').value.trim() || '-';
+      const customerAddress = document.getElementById('ctrCustAddress').value.trim() || '-';
+      const platform = document.getElementById('ctrPlatform').value;
+      const payment = document.getElementById('ctrPayment').value;
+
+      const totalQty = counterCart.reduce((s, c) => s + c.qty, 0);
+      const totalSale = counterCart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
+      const totalProfit = counterCart.reduce((s, c) => s + (c.unitPrice - c.unitCost) * c.qty, 0);
+
+      // Deduct stock per color
+      counterCart.forEach(c => {
+        const item = inventory.find(i => i.id === c.modelId);
+        if (item) {
+          item.colorStock[c.color] = Math.max(0, (Number(item.colorStock[c.color]) || 0) - c.qty);
+          syncItemTotals(item);
+        }
+      });
+
+      const isSingle = counterCart.length === 1;
+      const newOrder = {
+        id: 'o' + Date.now(),
+        date: getTodayISO(),
+        modelId: isSingle ? counterCart[0].modelId : 'multi',
+        model: isSingle
+          ? counterCart[0].model
+          : counterCart.map(c => `${c.model} (${c.color}) x${c.qty}`).join(' + '),
+        color: isSingle ? counterCart[0].color : 'Multi',
+        qty: totalQty,
+        unitPrice: isSingle ? counterCart[0].unitPrice : totalSale,
+        unitCost: isSingle ? counterCart[0].unitCost : (totalSale - totalProfit),
+        totalSale,
+        totalProfit,
+        customerName,
+        customerPhone,
+        customerAddress,
+        platform,
+        payment
+      };
+
+      orders.unshift(newOrder);
+      counterCart = [];
+      document.getElementById('ctrCustName').value = '';
+      document.getElementById('ctrCustPhone').value = '';
+      document.getElementById('ctrCustAddress').value = '';
+
       saveAll();
-      closeSaleModal();
       renderAll();
+      showToast('Sale completed!');
+      switchTab('orders');
     }
 
     // ORDERS
@@ -953,7 +1113,7 @@
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-sm font-bold text-white">${o.model} <span class="text-xs font-medium text-zinc-400">(${o.color}) x${o.qty}</span></p>
+              <p class="text-sm font-bold text-white leading-snug">${o.model}${o.color !== 'Multi' ? ` <span class="text-xs font-medium text-zinc-400">(${o.color}) x${o.qty}</span>` : ` <span class="text-xs font-medium text-zinc-400">(${o.qty} pcs)</span>`}</p>
               <p class="text-[11px] text-zinc-400 mt-0.5">${o.customerName} • ${o.customerPhone}</p>
               <p class="text-[11px] text-zinc-500">${o.customerAddress}</p>
             </div>
@@ -970,7 +1130,7 @@
             <div class="flex items-center gap-1.5">
               <button onclick="copyLabel('${o.id}')" class="px-2.5 py-1 rounded-lg bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] text-[11px] font-bold">Copy Label</button>
               ${isAdmin ? `
-                <button onclick="openSaleModal(null, '${o.id}')" class="px-2.5 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit</button>
+                <button onclick="openEditOrderModal('${o.id}')" class="px-2.5 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit</button>
                 <button onclick="confirmDeleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/40 text-red-400 text-[11px] font-semibold">Del</button>
               ` : ''}
             </div>
@@ -979,9 +1139,44 @@
       `).join('');
     }
 
+    function openEditOrderModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      editingOrderId = orderId;
+      document.getElementById('eoName').value = o.customerName;
+      document.getElementById('eoPhone').value = o.customerPhone;
+      document.getElementById('eoAddress').value = o.customerAddress;
+      document.getElementById('eoPlatform').value = o.platform;
+      document.getElementById('eoPayment').value = o.payment;
+      document.getElementById('editOrderModal').classList.remove('hidden');
+    }
+    function closeEditOrderModal() {
+      document.getElementById('editOrderModal').classList.add('hidden');
+      editingOrderId = null;
+    }
+    function saveOrderEdit() {
+      const idx = orders.findIndex(o => o.id === editingOrderId);
+      if (idx === -1) return;
+      orders[idx] = {
+        ...orders[idx],
+        customerName: document.getElementById('eoName').value.trim() || 'Walk-in',
+        customerPhone: document.getElementById('eoPhone').value.trim() || '-',
+        customerAddress: document.getElementById('eoAddress').value.trim() || '-',
+        platform: document.getElementById('eoPlatform').value,
+        payment: document.getElementById('eoPayment').value
+      };
+      saveAll();
+      closeEditOrderModal();
+      renderOrders();
+      showToast('Order updated');
+    }
+
     function copyLabel(orderId) {
       const order = orders.find(o => o.id === orderId);
       if (!order) return;
+      const itemsLine = order.color === 'Multi'
+        ? order.model
+        : `${order.model} (${order.color}) x${order.qty}`;
       const label = [
         settings.shopName || 'IEM CORNER',
         settings.shopPhone || '09773693990',
@@ -990,7 +1185,7 @@
         `Name: ${order.customerName}`,
         `Phone: ${order.customerPhone}`,
         `Address: ${order.customerAddress}`,
-        `Items: ${order.model} (${order.color}) x${order.qty}`,
+        `Items: ${itemsLine}`,
         '---------------------------',
         `Total: ${Number(order.totalSale).toLocaleString()} Ks`
       ].join('\n');
@@ -1002,14 +1197,16 @@
     }
 
     function confirmDeleteOrder(orderId) {
-      openConfirm('Delete this order and restore stock?', () => {
+      openConfirm('Delete this order and restore stock (for single-item orders)?', () => {
         const idx = orders.findIndex(o => o.id === orderId);
         if (idx === -1) return;
         const o = orders[idx];
-        const item = inventory.find(i => i.id === o.modelId);
-        if (item) {
-          item.colorStock[o.color] = (Number(item.colorStock[o.color]) || 0) + Number(o.qty);
-          syncItemTotals(item);
+        if (o.modelId && o.modelId !== 'multi') {
+          const item = inventory.find(i => i.id === o.modelId);
+          if (item) {
+            item.colorStock[o.color] = (Number(item.colorStock[o.color]) || 0) + Number(o.qty);
+            syncItemTotals(item);
+          }
         }
         orders.splice(idx, 1);
         saveAll(); renderAll(); showToast('Order deleted');
@@ -1199,7 +1396,7 @@
         </div>
       `).join('');
 
-      const platMap = { TikTok: 0, Telegram: 0, FB: 0 };
+      const platMap = { TikTok: 0, Telegram: 0, FB: 0, Walkin: 0 };
       filtered.forEach(o => { platMap[o.platform] = (platMap[o.platform] || 0) + Number(o.totalSale); });
       document.getElementById('repPlatforms').innerHTML = Object.entries(platMap).map(([k, v]) => `
         <div class="flex items-center justify-between text-xs">
