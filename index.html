@@ -396,6 +396,10 @@
         <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Model</label>
         <select id="cartModelSelect" onchange="onCartModelChange()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
       </div>
+      <div>
+        <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Cable Option (Price)</label>
+        <select id="cartCableSelect" onchange="updateCartModalSubtotal()" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]"></select>
+      </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Color (Stock)</label>
@@ -475,12 +479,23 @@
           <input id="itemCost" type="number" min="0" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
         <div>
-          <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Price (Ks)</label>
+          <label class="text-[11px] font-semibold text-zinc-400 block mb-1">Base Price (Ks)</label>
           <input id="itemPrice" type="number" min="0" class="w-full bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#facc15]" />
         </div>
       </div>
 
-      <div class="space-y-2">
+      <!-- Cable Prices -->
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold text-zinc-400">Price per Cable Option (Optional)</label>
+          <button type="button" onclick="addCablePriceRow('', '')" class="text-[11px] font-bold text-[#facc15] hover:underline">+ Add Cable</button>
+        </div>
+        <div id="cablePriceRowsContainer" class="space-y-2"></div>
+        <p class="text-[10px] text-zinc-500">Example: <span class="text-zinc-300">3.5mm With Mic</span> → 45000, <span class="text-zinc-300">Type-C With Mic</span> → 52000</p>
+      </div>
+
+      <!-- Stock per Color -->
+      <div class="space-y-2 pt-1">
         <div class="flex items-center justify-between">
           <label class="text-[11px] font-semibold text-zinc-400">Stock per Color</label>
           <button type="button" onclick="addColorRow('', 0)" class="text-[11px] font-bold text-[#facc15] hover:underline">+ Add Color</button>
@@ -525,12 +540,12 @@
     };
 
     const DEFAULT_INVENTORY = [
-      { id: '1', name: 'QKZ AK6 Pro', colorStock: { Black: 30, White: 40, Green: 10, Purple: 5 }, colors: ['Black', 'White', 'Green', 'Purple'], cost: 22000, price: 40000, stock: 85 },
-      { id: '2', name: 'KZ EDX Lite', colorStock: { Black: 15, Transparent: 12 }, colors: ['Black', 'Transparent'], cost: 20000, price: 37000, stock: 27 },
-      { id: '3', name: 'KZ EDX Pro', colorStock: { Black: 8, Cyan: 6 }, colors: ['Black', 'Cyan'], cost: 25000, price: 45000, stock: 14 },
-      { id: '4', name: 'CCA CRA Pro', colorStock: { Black: 4, Silver: 3 }, colors: ['Black', 'Silver'], cost: 48000, price: 75000, stock: 7 },
-      { id: '5', name: 'QKZ ZXT', colorStock: { Black: 5, Yellow: 5 }, colors: ['Black', 'Yellow'], cost: 24000, price: 42000, stock: 10 },
-      { id: '6', name: 'JCALLY JM07L DAC', colorStock: { Silver: 3 }, colors: ['Silver'], cost: 15000, price: 28000, stock: 3 }
+      { id: '1', name: 'QKZ AK6 Pro', colorStock: { Black: 30, White: 40, Green: 10, Purple: 5 }, colors: ['Black', 'White', 'Green', 'Purple'], cost: 22000, price: 40000, cablePrices: { '3.5mm With Mic': 40000 }, stock: 85 },
+      { id: '2', name: 'KZ EDX Lite', colorStock: { Black: 15, Transparent: 12 }, colors: ['Black', 'Transparent'], cost: 20000, price: 37000, cablePrices: { '3.5mm With Mic': 37000 }, stock: 27 },
+      { id: '3', name: 'KZ EDX Pro', colorStock: { Black: 8, Cyan: 6 }, colors: ['Black', 'Cyan'], cost: 25000, price: 45000, cablePrices: { '3.5mm With Mic': 45000, 'Type-C With Mic': 52000 }, stock: 14 },
+      { id: '4', name: 'CCA CRA Pro', colorStock: { Black: 4, Silver: 3 }, colors: ['Black', 'Silver'], cost: 48000, price: 75000, cablePrices: { '3.5mm With Mic': 75000 }, stock: 7 },
+      { id: '5', name: 'QKZ ZXT', colorStock: { Black: 5, Yellow: 5 }, colors: ['Black', 'Yellow'], cost: 24000, price: 42000, cablePrices: { '3.5mm With Mic': 42000 }, stock: 10 },
+      { id: '6', name: 'JCALLY JM07L DAC', colorStock: { Silver: 3 }, colors: ['Silver'], cost: 15000, price: 28000, cablePrices: { 'Lightning to 3.5mm': 28000 }, stock: 3 }
     ];
 
     function normalizeDateISO(val) {
@@ -540,8 +555,7 @@
       if (m) return m[1];
       const d = new Date(s);
       if (!isNaN(d.getTime())) {
-        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Yangon', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-        return parts;
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Yangon', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
       }
       return getTodayISO();
     }
@@ -553,6 +567,36 @@
         month: '2-digit',
         day: '2-digit'
       }).format(new Date());
+    }
+
+    function parseCablePrices(raw) {
+      let cablePrices = {};
+      if (raw && raw.cablePrices && typeof raw.cablePrices === 'object') {
+        Object.entries(raw.cablePrices).forEach(([k, v]) => {
+          const name = String(k).trim();
+          const num = Number(v);
+          if (name && !isNaN(num) && num >= 0) cablePrices[name] = num;
+        });
+      }
+      return cablePrices;
+    }
+
+    function getItemPriceLabel(item) {
+      const vals = Object.values(item.cablePrices || {}).filter(v => typeof v === 'number' && v >= 0);
+      if (vals.length > 1) {
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        if (min !== max) return `From ${min.toLocaleString()} Ks`;
+        return `${min.toLocaleString()} Ks`;
+      }
+      if (vals.length === 1) return `${vals[0].toLocaleString()} Ks`;
+      return `${Number(item.price || 0).toLocaleString()} Ks`;
+    }
+
+    function getCableOptionsForItem(item) {
+      const entries = Object.entries(item.cablePrices || {});
+      if (entries.length > 0) return entries;
+      return [['Standard', Number(item.price || 0)]];
     }
 
     function normalizeItem(raw) {
@@ -582,6 +626,7 @@
       if (Object.keys(colorStock).length === 0) colorStock = { Default: Math.max(0, Number(raw.stock) || 0) };
       const colors = Object.keys(colorStock);
       const stock = Object.values(colorStock).reduce((s, n) => s + Number(n), 0);
+      const cablePrices = parseCablePrices(raw);
       return {
         id: String(raw.id),
         name: String(raw.name || ''),
@@ -589,6 +634,7 @@
         colors,
         cost: Number(raw.cost) || 0,
         price: Number(raw.price) || 0,
+        cablePrices,
         stock
       };
     }
@@ -605,10 +651,10 @@
     function getDefaultOrders() {
       const today = getTodayISO();
       return [
-        { id: 'o1', date: today, modelId: '1', model: 'QKZ AK6 Pro', color: 'Black', qty: 1, unitPrice: 40000, unitCost: 22000, totalSale: 40000, totalProfit: 18000, customerName: 'Mg Mg', customerPhone: '0912345678', customerAddress: '123 Bagan, Alone, Yangon', platform: 'Telegram', payment: 'KPay' },
-        { id: 'o2', date: '2026-12-10', modelId: '4', model: 'CCA CRA Pro', color: 'Black', qty: 1, unitPrice: 75000, unitCost: 48000, totalSale: 75000, totalProfit: 27000, customerName: 'Su Su', customerPhone: '0998765432', customerAddress: 'Hledan, Yangon', platform: 'TikTok', payment: 'Cash' },
-        { id: 'o3', date: '2026-11-22', modelId: '2', model: 'KZ EDX Lite', color: 'Transparent', qty: 2, unitPrice: 37000, unitCost: 20000, totalSale: 74000, totalProfit: 34000, customerName: 'Kyaw Kyaw', customerPhone: '0944556677', customerAddress: 'Mandalay', platform: 'FB', payment: 'WavePay' },
-        { id: 'o4', date: '2026-10-15', modelId: '3', model: 'KZ EDX Pro', color: 'Cyan', qty: 1, unitPrice: 45000, unitCost: 25000, totalSale: 45000, totalProfit: 20000, customerName: 'Hla Hla', customerPhone: '0922334455', customerAddress: 'Tamwe, Yangon', platform: 'Walkin', payment: 'Cash' }
+        { id: 'o1', date: today, modelId: '1', model: 'QKZ AK6 Pro', color: 'Black', cable: '3.5mm With Mic', qty: 1, unitPrice: 40000, unitCost: 22000, totalSale: 40000, totalProfit: 18000, customerName: 'Mg Mg', customerPhone: '0912345678', customerAddress: '123 Bagan, Alone, Yangon', platform: 'Telegram', payment: 'KPay' },
+        { id: 'o2', date: '2026-12-10', modelId: '4', model: 'CCA CRA Pro', color: 'Black', cable: '3.5mm With Mic', qty: 1, unitPrice: 75000, unitCost: 48000, totalSale: 75000, totalProfit: 27000, customerName: 'Su Su', customerPhone: '0998765432', customerAddress: 'Hledan, Yangon', platform: 'TikTok', payment: 'Cash' },
+        { id: 'o3', date: '2026-11-22', modelId: '2', model: 'KZ EDX Lite', color: 'Transparent', cable: '3.5mm With Mic', qty: 2, unitPrice: 37000, unitCost: 20000, totalSale: 74000, totalProfit: 34000, customerName: 'Kyaw Kyaw', customerPhone: '0944556677', customerAddress: 'Mandalay', platform: 'FB', payment: 'WavePay' },
+        { id: 'o4', date: '2026-10-15', modelId: '3', model: 'KZ EDX Pro', color: 'Cyan', cable: 'Type-C With Mic', qty: 1, unitPrice: 52000, unitCost: 25000, totalSale: 52000, totalProfit: 27000, customerName: 'Hla Hla', customerPhone: '0922334455', customerAddress: 'Tamwe, Yangon', platform: 'Walkin', payment: 'Cash' }
       ];
     }
 
@@ -669,14 +715,24 @@
       try {
         const res = await fetch(`${SYNC_URL}?action=getAll&t=${Date.now()}`);
         const data = await res.json();
-        // Ignore stale responses if a local sale happened while fetching
         if (!notify && lastLocalMutationAt > startedAt) {
           setSyncStatus('ok', 'Synced');
           return;
         }
         let changed = false;
         if (Array.isArray(data.inventory) && data.inventory.length > 0) {
-          inventory = data.inventory.map(normalizeItem);
+          const existingMap = new Map(inventory.map(i => [String(i.id), i]));
+          inventory = data.inventory.map(row => {
+            const norm = normalizeItem(row);
+            // Preserve local cablePrices if Sheet response doesn't include them yet
+            if (Object.keys(norm.cablePrices).length === 0) {
+              const prev = existingMap.get(String(norm.id));
+              if (prev && prev.cablePrices && Object.keys(prev.cablePrices).length > 0) {
+                norm.cablePrices = { ...prev.cablePrices };
+              }
+            }
+            return norm;
+          });
           changed = true;
         }
         if (Array.isArray(data.orders) && data.orders.length > 0) {
@@ -686,6 +742,7 @@
             modelId: String(o.modelId || ''),
             model: String(o.model || ''),
             color: String(o.color || ''),
+            cable: String(o.cable || ''),
             qty: Number(o.qty) || 1,
             unitPrice: Number(o.unitPrice) || 0,
             unitCost: Number(o.unitCost) || 0,
@@ -730,6 +787,7 @@
           colors: serializeColorsForSheet(i),
           cost: i.cost,
           price: i.price,
+          cablePrices: i.cablePrices || {},
           stock: i.stock
         }));
         const res = await fetch(SYNC_URL, {
@@ -898,6 +956,8 @@
         const badges = Object.entries(item.colorStock || {}).map(([c, qty]) =>
           `<span class="inline-block text-[10px] px-1.5 py-0.5 rounded bg-[#0d0d0f] ${qty <= 3 ? 'text-amber-300' : 'text-zinc-400'}">${c}: ${qty}</span>`
         ).join(' ');
+        const cableCount = Object.keys(item.cablePrices || {}).length;
+        const cableTag = cableCount > 1 ? `<span class="text-[9px] text-zinc-400 block mt-0.5">${cableCount} cable prices</span>` : '';
         return `
         <button onclick="openAddCartModal('${item.id}')" ${item.stock <= 0 ? 'disabled' : ''}
           class="text-left bg-[#18181c] border border-[#27272d] hover:border-[#facc15]/60 rounded-2xl p-3 transition-colors flex flex-col justify-between ${item.stock <= 0 ? 'opacity-40 cursor-not-allowed' : ''}">
@@ -908,9 +968,12 @@
             </div>
             <div class="flex flex-wrap gap-1 mb-2.5">${badges}</div>
           </div>
-          <div class="flex items-center justify-between">
-            <p class="text-sm font-extrabold text-[#facc15]">${Number(item.price).toLocaleString()} Ks</p>
-            <span class="text-[10px] font-bold text-zinc-400">+ Add</span>
+          <div class="flex items-end justify-between gap-1">
+            <div>
+              <p class="text-sm font-extrabold text-[#facc15] leading-tight">${getItemPriceLabel(item)}</p>
+              ${cableTag}
+            </div>
+            <span class="text-[10px] font-bold text-zinc-400 shrink-0">+ Add</span>
           </div>
         </button>`;
       }).join('');
@@ -919,7 +982,7 @@
     // ADD TO COUNTER MODAL
     function openAddCartModal(itemId) {
       const sel = document.getElementById('cartModelSelect');
-      sel.innerHTML = inventory.map(i => `<option value="${i.id}">${i.name} (${i.stock} total - ${Number(i.price).toLocaleString()} Ks)</option>`).join('');
+      sel.innerHTML = inventory.map(i => `<option value="${i.id}">${i.name} (${i.stock} left)</option>`).join('');
       if (itemId) sel.value = itemId;
       onCartModelChange();
       document.getElementById('cartQtyInput').value = 1;
@@ -930,41 +993,64 @@
     function onCartModelChange() {
       const item = inventory.find(i => i.id === document.getElementById('cartModelSelect').value);
       const colSel = document.getElementById('cartColorSelect');
-      if (!item) { colSel.innerHTML = ''; return; }
+      const cabSel = document.getElementById('cartCableSelect');
+      if (!item) { colSel.innerHTML = ''; cabSel.innerHTML = ''; return; }
+
       colSel.innerHTML = Object.entries(item.colorStock || {}).map(([c, qty]) =>
         `<option value="${c}">${c} (${qty} left)</option>`
       ).join('');
       const avail = Object.entries(item.colorStock || {}).find(([, q]) => q > 0);
       if (avail) colSel.value = avail[0];
+
+      const cableOpts = getCableOptionsForItem(item);
+      cabSel.innerHTML = cableOpts.map(([cab, pr]) =>
+        `<option value="${cab.replace(/"/g, '&quot;')}">${cab} — ${Number(pr).toLocaleString()} Ks</option>`
+      ).join('');
+
       updateCartModalSubtotal();
+    }
+    function getSelectedCablePrice(item) {
+      if (!item) return 0;
+      const cab = document.getElementById('cartCableSelect').value;
+      if (item.cablePrices && typeof item.cablePrices[cab] === 'number') {
+        return item.cablePrices[cab];
+      }
+      return Number(item.price || 0);
     }
     function updateCartModalSubtotal() {
       const item = inventory.find(i => i.id === document.getElementById('cartModelSelect').value);
       const qty = Math.max(1, parseInt(document.getElementById('cartQtyInput').value) || 1);
-      document.getElementById('cartModalSubtotal').textContent = `${(item ? item.price * qty : 0).toLocaleString()} Ks`;
+      const unitPrice = getSelectedCablePrice(item);
+      document.getElementById('cartModalSubtotal').textContent = `${(unitPrice * qty).toLocaleString()} Ks`;
     }
     function confirmAddToCounter() {
       const modelId = document.getElementById('cartModelSelect').value;
       const item = inventory.find(i => i.id === modelId);
       if (!item) return;
       const color = document.getElementById('cartColorSelect').value || 'Default';
+      const cable = document.getElementById('cartCableSelect').value || 'Standard';
+      const unitPrice = getSelectedCablePrice(item);
       const qty = Math.max(1, parseInt(document.getElementById('cartQtyInput').value) || 1);
       const stockAvail = Number(item.colorStock[color]) || 0;
 
-      const existing = counterCart.find(c => c.modelId === item.id && c.color === color);
-      const newQty = (existing ? existing.qty : 0) + qty;
-      if (newQty > stockAvail) {
+      // Total qty in cart across all cables for the same model+color must not exceed stock
+      const totalColorInCart = counterCart
+        .filter(c => c.modelId === item.id && c.color === color)
+        .reduce((s, c) => s + c.qty, 0);
+      if (totalColorInCart + qty > stockAvail) {
         showToast(`Only ${stockAvail} ${color} in stock!`, true);
         return;
       }
+
+      const existing = counterCart.find(c => c.modelId === item.id && c.color === color && c.cable === cable);
       if (existing) {
-        existing.qty = newQty;
+        existing.qty += qty;
       } else {
-        counterCart.push({ modelId: item.id, model: item.name, color, qty, unitPrice: item.price, unitCost: item.cost });
+        counterCart.push({ modelId: item.id, model: item.name, color, cable, qty, unitPrice, unitCost: item.cost });
       }
       closeAddCartModal();
       renderCounter();
-      showToast(`Added ${item.name} (${color}) to Counter`);
+      showToast(`Added ${item.name} (${cable}) to Counter`);
     }
 
     // COUNTER TAB
@@ -987,10 +1073,11 @@
       list.innerHTML = counterCart.map((c, idx) => {
         const sub = c.unitPrice * c.qty;
         grandTotal += sub;
+        const cabText = c.cable && c.cable !== 'Standard' ? ` • ${c.cable}` : '';
         return `
         <div class="bg-[#0d0d0f] border border-[#27272d] rounded-xl p-3 flex items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-bold text-white">${c.model} <span class="text-zinc-400">(${c.color})</span></p>
+            <p class="text-xs font-bold text-white">${c.model} <span class="text-zinc-400">(${c.color}${cabText})</span></p>
             <p class="text-[11px] text-[#facc15] font-semibold mt-0.5">${Number(sub).toLocaleString()} Ks</p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -1010,9 +1097,18 @@
       const item = inventory.find(i => i.id === c.modelId);
       const stockAvail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
       const next = c.qty + delta;
-      if (next <= 0) counterCart.splice(idx, 1);
-      else if (next > stockAvail) { showToast(`Only ${stockAvail} ${c.color} in stock!`, true); return; }
-      else c.qty = next;
+      if (next <= 0) {
+        counterCart.splice(idx, 1);
+      } else {
+        const otherQtySameColor = counterCart
+          .filter((x, i) => i !== idx && x.modelId === c.modelId && x.color === c.color)
+          .reduce((s, x) => s + x.qty, 0);
+        if (otherQtySameColor + next > stockAvail) {
+          showToast(`Only ${stockAvail} ${c.color} in stock!`, true);
+          return;
+        }
+        c.qty = next;
+      }
       renderCounter();
     }
     function removeCounterItem(idx) { counterCart.splice(idx, 1); renderCounter(); }
@@ -1023,7 +1119,10 @@
       for (const c of counterCart) {
         const item = inventory.find(i => i.id === c.modelId);
         const avail = item ? (Number(item.colorStock[c.color]) || 0) : 0;
-        if (!item || avail < c.qty) { showToast(`Not enough stock for ${c.model} (${c.color})`, true); return; }
+        const needed = counterCart
+          .filter(x => x.modelId === c.modelId && x.color === c.color)
+          .reduce((s, x) => s + x.qty, 0);
+        if (!item || avail < needed) { showToast(`Not enough stock for ${c.model} (${c.color})`, true); return; }
       }
 
       const customerName = document.getElementById('ctrCustName').value.trim() || 'Walk-in';
@@ -1045,12 +1144,17 @@
       });
 
       const isSingle = counterCart.length === 1;
+      const fmtMultiItem = c => {
+        const cab = c.cable && c.cable !== 'Standard' ? `, ${c.cable}` : '';
+        return `${c.model} (${c.color}${cab}) x${c.qty}`;
+      };
       const newOrder = {
         id: 'o' + Date.now(),
         date: getTodayISO(),
         modelId: isSingle ? counterCart[0].modelId : 'multi',
-        model: isSingle ? counterCart[0].model : counterCart.map(c => `${c.model} (${c.color}) x${c.qty}`).join(' + '),
+        model: isSingle ? counterCart[0].model : counterCart.map(fmtMultiItem).join(' + '),
         color: isSingle ? counterCart[0].color : 'Multi',
+        cable: isSingle ? (counterCart[0].cable || '') : '',
         qty: totalQty,
         unitPrice: isSingle ? counterCart[0].unitPrice : totalSale,
         unitCost: isSingle ? counterCart[0].unitCost : (totalSale - totalProfit),
@@ -1100,11 +1204,13 @@
         list.innerHTML = `<div class="text-center py-8 text-xs text-zinc-500">No orders found.</div>`;
         return;
       }
-      list.innerHTML = filtered.map(o => `
+      list.innerHTML = filtered.map(o => {
+        const cabLabel = o.cable && o.cable !== 'Standard' ? ` • ${o.cable}` : '';
+        return `
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-sm font-bold text-white leading-snug">${o.model}${o.color !== 'Multi' ? ` <span class="text-xs font-medium text-zinc-400">(${o.color}) x${o.qty}</span>` : ` <span class="text-xs font-medium text-zinc-400">(${o.qty} pcs)</span>`}</p>
+              <p class="text-sm font-bold text-white leading-snug">${o.model}${o.color !== 'Multi' ? ` <span class="text-xs font-medium text-zinc-400">(${o.color}${cabLabel}) x${o.qty}</span>` : ` <span class="text-xs font-medium text-zinc-400">(${o.qty} pcs)</span>`}</p>
               <p class="text-[11px] text-zinc-400 mt-0.5">${o.customerName} • ${o.customerPhone}</p>
               <p class="text-[11px] text-zinc-400 whitespace-pre-line mt-0.5">${o.customerAddress}</p>
             </div>
@@ -1127,7 +1233,8 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openEditOrderModal(orderId) {
@@ -1159,7 +1266,8 @@
     function copyLabel(orderId) {
       const order = orders.find(o => o.id === orderId);
       if (!order) return;
-      const itemsLine = order.color === 'Multi' ? order.model : `${order.model} (${order.color}) x${order.qty}`;
+      const cabLabel = order.cable && order.cable !== 'Standard' ? `, ${order.cable}` : '';
+      const itemsLine = order.color === 'Multi' ? order.model : `${order.model} (${order.color}${cabLabel}) x${order.qty}`;
       const label = [
         settings.shopName || 'IEM CORNER',
         settings.shopPhone || '09773693990',
@@ -1211,6 +1319,11 @@
             <span>${c}:</span> <span class="font-extrabold">${qty}</span>
           </span>
         `).join('');
+        const cablePills = Object.entries(item.cablePrices || {}).map(([cab, pr]) => `
+          <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#facc15]/10 border border-[#facc15]/30 text-[#facc15]">
+            ${cab}: ${Number(pr).toLocaleString()} Ks
+          </span>
+        `).join('');
         return `
         <div class="bg-[#18181c] border border-[#27272d] rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
@@ -1218,18 +1331,34 @@
               <p class="text-sm font-bold text-white">${item.name}</p>
               <p class="text-xs font-semibold mt-0.5">
                 <span class="text-zinc-400">Cost: ${Number(item.cost).toLocaleString()}</span> •
-                <span class="text-[#facc15]">Price: ${Number(item.price).toLocaleString()}</span>
+                <span class="text-[#facc15]">${getItemPriceLabel(item)}</span>
               </p>
             </div>
             <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${item.stock <= 3 ? 'bg-amber-500/20 text-amber-300' : 'bg-[#0d0d0f] text-white'}">Total: ${item.stock}</span>
           </div>
+          ${cablePills ? `<div class="flex flex-wrap gap-1.5">${cablePills}</div>` : ''}
           <div class="flex flex-wrap gap-1.5">${colorPills}</div>
           <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-[#27272d]">
-            <button onclick="openItemModal('${item.id}')" class="px-3 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit Stock &amp; Colors</button>
+            <button onclick="openItemModal('${item.id}')" class="px-3 py-1 rounded-lg bg-[#0d0d0f] border border-[#27272d] text-zinc-200 text-[11px] font-semibold">Edit Item &amp; Prices</button>
             <button onclick="confirmDeleteItem('${item.id}')" class="px-3 py-1 rounded-lg bg-red-500/10 border border-red-500/40 text-red-400 text-[11px] font-semibold">Del</button>
           </div>
         </div>`;
       }).join('');
+    }
+
+    function addCablePriceRow(name = '', price = '') {
+      const container = document.getElementById('cablePriceRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'cable-price-row flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Cable (e.g. Type-C With Mic)" value="${String(name).replace(/"/g, '&quot;')}"
+          class="cp-name flex-1 bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#facc15]" />
+        <input type="number" min="0" placeholder="Price" value="${price}"
+          class="cp-price w-24 bg-[#0d0d0f] border border-[#27272d] rounded-xl px-3 py-2 text-xs text-white text-center focus:outline-none focus:border-[#facc15]" />
+        <button type="button" onclick="this.parentElement.remove();"
+          class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-base font-bold flex items-center justify-center shrink-0">&times;</button>
+      `;
+      container.appendChild(row);
     }
 
     function addColorRow(name = '', qty = 0) {
@@ -1257,6 +1386,7 @@
     function openItemModal(itemId = null) {
       editingItemId = itemId;
       document.getElementById('colorRowsContainer').innerHTML = '';
+      document.getElementById('cablePriceRowsContainer').innerHTML = '';
       if (itemId) {
         const item = inventory.find(i => i.id === itemId);
         if (!item) return;
@@ -1264,12 +1394,14 @@
         document.getElementById('itemName').value = item.name;
         document.getElementById('itemCost').value = item.cost;
         document.getElementById('itemPrice').value = item.price;
+        Object.entries(item.cablePrices || {}).forEach(([cab, pr]) => addCablePriceRow(cab, pr));
         Object.entries(item.colorStock || {}).forEach(([c, q]) => addColorRow(c, q));
       } else {
         document.getElementById('itemModalTitle').textContent = 'Add New Item';
         document.getElementById('itemName').value = '';
         document.getElementById('itemCost').value = '';
         document.getElementById('itemPrice').value = '';
+        addCablePriceRow('3.5mm With Mic', '');
         addColorRow('Black', 0);
         addColorRow('White', 0);
       }
@@ -1279,8 +1411,17 @@
     function submitItem() {
       const name = document.getElementById('itemName').value.trim();
       const cost = Math.max(0, parseInt(document.getElementById('itemCost').value) || 0);
-      const price = Math.max(0, parseInt(document.getElementById('itemPrice').value) || 0);
+      let price = Math.max(0, parseInt(document.getElementById('itemPrice').value) || 0);
       if (!name) { showToast('Enter model name', true); return; }
+
+      const cablePrices = {};
+      document.querySelectorAll('#cablePriceRowsContainer .cable-price-row').forEach(row => {
+        const cab = row.querySelector('.cp-name').value.trim();
+        const pr = Math.max(0, parseInt(row.querySelector('.cp-price').value) || 0);
+        if (cab && pr > 0) cablePrices[cab] = pr;
+      });
+      const cabVals = Object.values(cablePrices);
+      if (cabVals.length > 0 && price === 0) price = Math.min(...cabVals);
 
       const colorStock = {};
       document.querySelectorAll('#colorRowsContainer .color-row').forEach(row => {
@@ -1294,10 +1435,10 @@
 
       if (editingItemId) {
         const idx = inventory.findIndex(i => i.id === editingItemId);
-        if (idx !== -1) inventory[idx] = { ...inventory[idx], name, colorStock, colors, cost, price, stock };
+        if (idx !== -1) inventory[idx] = { ...inventory[idx], name, colorStock, colors, cost, price, cablePrices, stock };
         showToast('Item updated');
       } else {
-        inventory.push({ id: 'i' + Date.now(), name, colorStock, colors, cost, price, stock });
+        inventory.push({ id: 'i' + Date.now(), name, colorStock, colors, cost, price, cablePrices, stock });
         showToast('Item added');
       }
       saveAll(); closeItemModal(); renderAll();
@@ -1433,14 +1574,17 @@
       a.href = URL.createObjectURL(blob); a.download = filename; a.click();
     }
     function exportOrdersCSV() {
-      const rows = [['Date','Model','Color','Qty','Total','Profit','Customer','Phone','Address','Platform','Payment']];
-      orders.forEach(o => rows.push([normalizeDateISO(o.date),o.model,o.color,o.qty,o.totalSale,o.totalProfit,o.customerName,o.customerPhone,o.customerAddress,o.platform,o.payment]));
+      const rows = [['Date','Model','Color','Cable','Qty','Total','Profit','Customer','Phone','Address','Platform','Payment']];
+      orders.forEach(o => rows.push([normalizeDateISO(o.date),o.model,o.color,o.cable || '',o.qty,o.totalSale,o.totalProfit,o.customerName,o.customerPhone,o.customerAddress,o.platform,o.payment]));
       downloadCSV('iem_corner_orders.csv', rows);
       showToast('Orders CSV exported');
     }
     function exportInventoryCSV() {
-      const rows = [['Model','Color Stock','Cost','Price','Total Stock']];
-      inventory.forEach(i => rows.push([i.name,serializeColorsForSheet(i),i.cost,i.price,i.stock]));
+      const rows = [['Model','Color Stock','Cable Prices','Cost','Base Price','Total Stock']];
+      inventory.forEach(i => {
+        const cabStr = Object.entries(i.cablePrices || {}).map(([c, p]) => `${c}:${p}`).join(' | ');
+        rows.push([i.name,serializeColorsForSheet(i),cabStr,i.cost,i.price,i.stock]);
+      });
       downloadCSV('iem_corner_inventory.csv', rows);
       showToast('Inventory CSV exported');
     }
